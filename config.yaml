@@ -1,5 +1,3 @@
-# ===== 香港中小企业公开联系方式采集工具 - 配置文件（HR 试工要求版） =====
-# 数据源与排除项严格对齐 HR 三张截图。
 
 runtime:
   base_dir: data
@@ -30,7 +28,6 @@ crawl:
   ban_cooldown_seconds: 180        # 检测到 403 后休眠秒数（实测休息后即解封，给 3 分钟余量）
   ban_max_cycles: 30               # 最多经历多少轮封禁-恢复，防止无限等
 
-# ===== HR 排除网站：落地页 URL 命中任一域名即整条丢弃（不结算） =====
 exclude_source_domains:
   - google.com/maps
   - google.com.hk/maps
@@ -52,7 +49,6 @@ exclude_source_domains:
   - aiqicha.baidu.com
   - zhuanqicha.com       # 专企查
   - kanzhun.com
-  # 黄页/B2B 聚合站：数据多为平台虚拟转接号，非实业真实直线，不结算
   - huangye88.com        # 黄页88
   - mingluji.com         # 名录吧
   - chaomiw.com          # 超密网
@@ -65,7 +61,6 @@ exclude_source_domains:
   - 1688.com
   - made-in-china.com    # 大陆B2B平台，香港实业直联极少
 
-# ===== HR 排除行业：公司名/摘要命中即丢弃 =====
 exclude_industry_keywords:
   # 医疗
   - 医院
