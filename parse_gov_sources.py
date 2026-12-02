@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""解析 data.gov.hk 政府开放数据中的注册企业名录,统一为结构化记录。
-输出: data/gov_records.json  每条 {company_en, company_zh, phone, address, source, source_url, category}
+"""xx opendata.example governmentxxdataxxxxenterprisexx,xxxxxxxx。
+xx: data/gov_records.json  xx {company_en, company_zh, phone, address, source, source_url, category}
 """
 import json, csv, re, os
 
@@ -10,24 +10,24 @@ S = os.path.join(BASE, 'data', 'gov_samples')
 
 
 def norm_phone(raw):
-    """从任意文本提取香港电话号码,返回规范化的8位号码列表。"""
+    """xxxxxxxthe regionphonenumber,xxxxxx8xnumberxx。"""
     if not raw:
         return []
     raw = str(raw).replace('\u00a0', ' ').replace('\uff10','0').replace('\uff11','1').replace('\uff12','2').replace('\uff13','3').replace('\uff14','4').replace('\uff15','5').replace('\uff16','6').replace('\uff17','7').replace('\uff18','8').replace('\uff19','9')
     txt = raw.replace('(852)', '').replace('+852', '').replace('852-', '').replace('852 ', '')
     txt = re.sub(r'[^0-9]+', ' ', txt)
-    # 把 "2878 2800" / "2878-2800" 这类4+4空格分隔号码合并为8位连写
+#
     txt = re.sub(r'\b(\d{4})[ ]+(\d{4})\b', r'\1\2', txt)
     out = []
     for tok in txt.split():
-        # 8位固话/手机: 2/3/4/5/6/9 开头(香港固话2-3开头,手机5/6/9开头)
+#
         if len(tok) == 8 and tok[0] in '23456789':
             out.append(tok)
         elif len(tok) == 12 and tok.startswith('00852'):
             cand = tok[5:]
             if len(cand) == 8 and cand[0] in '23456789':
                 out.append(cand)
-    # 去除连续重复(如 28619711,28619735 保留两个不同号码)
+#
     seen = set(); res = []
     for x in out:
         if x not in seen:
@@ -54,7 +54,7 @@ def add(company_en, company_zh, phone, address, source, source_url, category, li
         return
     if not phones:
         return
-    # 用第一个号码作主号码,多余号码另起记录(同一公司不同号码亦可作不同联系点,但先只取主号)
+#
     records.append({
         'company_en': en,
         'company_zh': zh,
@@ -68,7 +68,7 @@ def add(company_en, company_zh, phone, address, source, source_url, category, li
     })
 
 
-# 1. 注册电业承包商 (JSON) - 14719
+#
 try:
     d = json.load(open(os.path.join(S, 'electrical.json'), encoding='utf-8-sig'))
     hdr = d['Header']
@@ -76,32 +76,32 @@ try:
     for r in d['Data']:
         add(r[idx['English Name']], r[idx['Chinese Name']], r[idx['Telephone']],
             (r[idx['Address']] or '').replace('<BR>', ' '),
-            '香港机电工程署-注册电业承包商',
-            'https://www.emsd.gov.hk/filemanager/en/content_458/dataset/registered_electrical_contractor.xlsx',
-            '电业工程', r[idx['Registered Electrical Contractor No.']])
+            'the regionxxxxx-xxxxxxx',
+            'https://www.emsd.gov.example/filemanager/en/content_458/dataset/registered_electrical_contractor.xlsx',
+            'xxxx', r[idx['Registered Electrical Contractor No.']])
 except Exception as e:
     print('electrical ERR', e)
 
-# 2. 食物进口商/分销商 (JSON) - 12210
+#
 try:
     d = json.load(open(os.path.join(S, 'food_importers.json'), encoding='utf-8-sig'))
     for x in d:
         add(x.get('enBusName'), x.get('cnBusName'), x.get('telNo'),
             (x.get('enBusAddr') or '') + ' ' + (x.get('cnBusAddr') or ''),
-            '香港食安中心-注册食物进口商及分销商',
-            'https://www.ftp.cfs.gov.hk/enquiry/registered_trader_data.json',
-            '食品贸易', x.get('trn', ''))
+            'the regionxxxx-xxxxxxxxxxx',
+            'https://www.ftp.cfs.gov.example/enquiry/registered_trader_data.json',
+            'xxxx', x.get('trn', ''))
 except Exception as e:
     print('food ERR', e)
 
-# 3. 注册升降机承包商 (JSON) - 44
+#
 try:
     d = json.load(open(os.path.join(S, 'lift.json'), encoding='utf-8-sig'))
     hdr = d['Header']
     for r in d['Data']:
-        add(r[0], r[1], r[4], r[2], '香港机电工程署-注册升降机承包商',
-            'https://www.emsd.gov.hk/filemanager/en/content_808/dataset/registered_lift_contractor.xlsx',
-            '升降机工程')
+        add(r[0], r[1], r[4], r[2], 'the regionxxxxx-xxxxxxxx',
+            'https://www.emsd.gov.example/filemanager/en/content_808/dataset/registered_lift_contractor.xlsx',
+            'xxxxx')
 except Exception as e:
     print('lift ERR', e)
 
@@ -115,19 +115,19 @@ def read_csv(path):
             continue
     return []
 
-# 4. 保安公司
+#
 try:
     rows = read_csv(os.path.join(S, 'security.csv'))
     hdr = rows[0]
     for r in rows[1:]:
         if len(r) < 6:
             continue
-        add(r[0], '', r[5], r[4], '香港保安及护卫服务业管理局-持牌保安公司',
-            'https://www.sb.gov.hk/datagovhk/sgsia/data_en.csv', '保安服务', r[3])
+        add(r[0], '', r[5], r[4], 'the regionxxxxxxxxxxx-xxxxcompany',
+            'https://www.sb.gov.example/datagovhk/sgsia/data_en.csv', 'xxxx', r[3])
 except Exception as e:
     print('security ERR', e)
 
-# 5. 航运名录
+#
 try:
     rows = read_csv(os.path.join(S, 'shipping.csv'))
     hdr = rows[0]
@@ -139,13 +139,13 @@ try:
     for r in rows[1:]:
         if len(r) <= ti:
             continue
-        add(r[ni], '', r[ti], r[ai], '香港海事处-航运名录',
-            'https://www.mardep.gov.hk/en/pub_services/pdf/sd.csv',
-            '航运/物流', r[ci] if ci is not None and len(r) > ci else '')
+        add(r[ni], '', r[ti], r[ai], 'the regionxxx-xxxx',
+            'https://www.mardep.gov.example/en/pub_services/pdf/sd.csv',
+            'xx/xx', r[ci] if ci is not None and len(r) > ci else '')
 except Exception as e:
     print('shipping ERR', e)
 
-# 6. 汽车维修工场
+#
 try:
     rows = read_csv(os.path.join(S, 'veh_workshop.csv'))
     hdr = rows[0]
@@ -157,13 +157,13 @@ try:
     for r in rows[1:]:
         if len(r) <= ti:
             continue
-        add(r[ei], r[zi], r[ti], r[ai], '香港机电工程署-注册汽车维修工场',
-            'https://www.emsd.gov.hk/filemanager/en/content_650/dataset/registered_vehicle_maintenance_workshops.csv',
-            '汽车维修')
+        add(r[ei], r[zi], r[ti], r[ai], 'the regionxxxxx-xxxxxxxx',
+            'https://www.emsd.gov.example/filemanager/en/content_650/dataset/registered_vehicle_maintenance_workshops.csv',
+            'xxxx')
 except Exception as e:
     print('veh_workshop ERR', e)
 
-# 7. 气体承包商
+#
 try:
     rows = read_csv(os.path.join(S, 'gas_contractor.csv'))
     hdr = rows[0]
@@ -175,9 +175,9 @@ try:
     for r in rows[1:]:
         if len(r) <= ti:
             continue
-        add(r[ei], r[zi], r[ti], r[ai], '香港机电工程署-注册气体承包商',
-            'https://www.emsd.gov.hk/filemanager/en/content_227/dataset/overall_rgc.csv',
-            '气体工程')
+        add(r[ei], r[zi], r[ti], r[ai], 'the regionxxxxx-xxxxxxx',
+            'https://www.emsd.gov.example/filemanager/en/content_227/dataset/overall_rgc.csv',
+            'xxxx')
 except Exception as e:
     print('gas_contractor ERR', e)
 

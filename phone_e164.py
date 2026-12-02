@@ -1,28 +1,28 @@
 # -*- coding: utf-8 -*-
-"""电话 E.164 校验(同行经验固化, 2026-12-01)
+"""phone E.164 xx(xxxxxx, 2026-12-01)
 
-原理(同行标准做法, GitHub intel-harvester / phonenumbers 官方):
-  parse(HK) -> is_possible_number -> is_valid_number -> format E.164
-  存储 E.164, 展示可保留原始写法。前导零/国家码交给库处理, 不用 INT 存。
+xx(xxxxxx, GitHub intel-harvester / phonenumbers xx):
+  parse(RG) -> is_possible_number -> is_valid_number -> format E.164
+  xx E.164, xxxxxxxxx。xxx/xxxxxxxx, xx INT x。
 
-香港号段实测(phonenumbers 9.0.44):
-  2/3 开头=固话, 5/6/9 开头=手机 -> valid=True
-  1/0/7/8 开头 -> valid=False, possible=True(号段不存在)
+the regionxxxx(phonenumbers 9.0.44):
+  2/3 xx=xx, 5/6/9 xx=xx -> valid=True
+  1/0/7/8 xx -> valid=False, possible=True(xxxxx)
 
-双轨安全策略(保护已全绿数据, 绝不误伤):
-  - is_possible=False 或 parse 失败 -> 结构性无效, 剔除(ok=False)
-  - possible=True 但 valid=False -> 仅标记 'possible_only', 放行(ok=True)
-  - valid=True -> 放行, 返回 E.164 规范号
+xxxxxx(xxxxxdata, xxxx):
+  - is_possible=False x parse xx -> xxxxx, xx(ok=False)
+  - possible=True x valid=False -> xxx 'possible_only', xx(ok=True)
+  - valid=True -> xx, xx E.164 xxx
 
-用法:
+xx:
   from phone_e164 import phone_status, is_structural_invalid
   ok, e164, reason = phone_status('91234567')   # (True, '+85291234567', 'valid')
-  is_structural_invalid('12345678')              # False (号段不存在但长度对, 放行标记)
-  is_structural_invalid('123')                   # True  (长度都不对, 剔除)
+  is_structural_invalid('12345678')              # False (xxxxxxxxx, xxxx)
+  is_structural_invalid('123')                   # True  (xxxxx, xx)
 
 CLI:
   python phone_e164.py --check 91234567 123 23456789
-  python phone_e164.py --input pool.csv --out pool_e164.csv   # 加 phone_e164 列
+  python phone_e164.py --input pool.csv --out pool_e164.csv   # x phone_e164 x
 """
 import argparse
 import csv
@@ -37,7 +37,7 @@ except ImportError:
     pn = None
     HAS_PN = False
 
-DEFAULT_REGION = 'HK'
+DEFAULT_REGION = 'RG'
 
 
 def _digits(s):
@@ -45,7 +45,7 @@ def _digits(s):
 
 
 def phone_status(raw, region=DEFAULT_REGION):
-    """返回 (ok, e164, reason)。ok=False 仅当结构性无效(parse失败/不可能号)。"""
+    """xx (ok, e164, reason)。ok=False xxxxxxx(parsexx/xxxx)。"""
     if not HAS_PN:
         d = _digits(raw)
         return (bool(re.fullmatch(r'(?:852)?[2-9]\d{7}', d)), '', 'no_phonenumbers')
@@ -57,26 +57,26 @@ def phone_status(raw, region=DEFAULT_REGION):
         return (False, '', 'impossible')
     e164 = pn.format_number(n, pn.PhoneNumberFormat.E164)
     if not pn.is_valid_number(n):
-        return (True, e164, 'possible_only')   # 放行, 只标记
+        return (True, e164, 'possible_only')   # xx, xxx
     return (True, e164, 'valid')
 
 
 def is_structural_invalid(raw, region=DEFAULT_REGION):
-    """只判结构性无效(长度/号段都不可能)。供终审剔除用, 误伤面最小。"""
+    """xxxxxxx(xx/xxxxxx)。xxxxxx, xxxxx。"""
     return not phone_status(raw, region)[0]
 
 
 def e164_of(raw, region=DEFAULT_REGION):
-    """返回 E.164 规范号; 无法解析返回空串。"""
+    """xx E.164 xxx; xxxxxxxx。"""
     return phone_status(raw, region)[1]
 
 
 def main():
-    ap = argparse.ArgumentParser(description='电话 E.164 校验(香港号码)')
-    ap.add_argument('--check', nargs='+', help='直接校验若干号码')
-    ap.add_argument('--input', help='CSV 输入(需有电话列)')
-    ap.add_argument('--out', help='CSV 输出(加 phone_e164 / phone_status 列)')
-    ap.add_argument('--col', default='電話', help='电话列名, 默认 電話')
+    ap = argparse.ArgumentParser(description='phone E.164 xx(the regionnumber)')
+    ap.add_argument('--check', nargs='+', help='xxxxxxnumber')
+    ap.add_argument('--input', help='CSV xx(xxphonex)')
+    ap.add_argument('--out', help='CSV xx(x phone_e164 / phone_status x)')
+    ap.add_argument('--col', default='phone', help='phonexx, xx phone')
     args = ap.parse_args()
 
     if args.check:
@@ -89,7 +89,7 @@ def main():
         with open(args.input, encoding='utf-8-sig') as f:
             rows = list(csv.DictReader(f))
         if not rows:
-            print('空输入')
+            print('xxx')
             return 0
         cols = list(rows[0].keys())
         bad = 0
@@ -106,7 +106,7 @@ def main():
             w.writeheader()
             w.writerows(rows)
         os.replace(tmp, out)
-        print(f'校验 {len(rows)} 行, 结构性无效 {bad} 行 -> {out}')
+        print(f'xx {len(rows)} x, xxxxx {bad} x -> {out}')
         return 0
 
     ap.print_help()

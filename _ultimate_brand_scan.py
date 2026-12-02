@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-r"""终极广谱品牌扫描：把所有品类的知名国际品牌 + 香港本地连锁一网打尽。
-不复用前面任何轮次的词表，独立列全（化妆品/服装/珠宝/钟表/运动/餐饮/家居/电子）。
-设计为「宁可多报，人工再核」——命中后逐条人工判定，误伤加入豁免。
+r"""xxxxxxxx：xxxxxxxxxxxx + the regionxxxxxxxx。
+xxxxxxxxxxxx，xxxx（xxx/xx/xx/xx/xx/xx/xx/xx）。
+xxx「xxxx，xxxx」——xxxxxxxxx，xxxxxx。
 """
 import csv, os, re
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -11,11 +11,11 @@ _UNI = re.compile(r'\\u([0-9a-fA-F]{4})')
 def dec(s):
     return _UNI.sub(lambda m: chr(int(m.group(1), 16)), s or '')
 
-# 各品类国际品牌（词边界，避免子串误伤）；中文连锁用包含
+#
 BRANDS = r'''
-lancome|la mer|estee lauder|estée lauder|clinique|shiseido|资生堂|資生堂|sk-ii|skii|
-kiehl's|kiehls|biotherm|sisley|helena rubinstein|hr赫莲娜|guerlain|娇兰|嬌蘭|
-dior|chanel|gucci|prada|versace|burberry|hermes|爱马仕|愛馬仕|louis vuitton|vuitton|
+lancome|la mer|estee lauder|estée lauder|clinique|shiseido|xxx|xxx|sk-ii|skii|
+kiehl's|kiehls|biotherm|sisley|helena rubinstein|hrxxx|guerlain|xx|xx|
+dior|chanel|gucci|prada|versace|burberry|hermes|xxx|xxx|louis vuitton|vuitton|
 bottega veneta|celine|fendi|givenchy|balenciaga|saint laurent|yves saint laurent|
 loewe|maison margiela|jil sander|balmain|moncler|canada goose|arc'teryx|arcteryx|
 the north face|patagonia|columbia|timberland|caterpillar|dr. martens|birkenstock|
@@ -33,41 +33,41 @@ hitachi|sony|lg electronics|sharp|canon|nikon|fujifilm|leica|gopro|bose|sonos|
 nike|adidas|puma|asics|new balance|skechers|converse|vans|reebok|under armour|lululemon|
 uniqlo|muji|zara|h&m|forever 21|gap inc|topshop|asos|boohoo|shein|
 starbucks|mcdonald|kfc|pizza hut|subway|burger king|dominos|domino's|
-yoshinoya|sushiro|genki|mos burger|jollibee|haidilao|海底捞|haidilao|
+yoshinoya|sushiro|genki|mos burger|jollibee|haidilao|xxx|haidilao|
 '''
-# 香港/亚洲本地连锁（中文或特定英文名）
+#
 CN_BRAND = '''
-佐丹奴|giordano|bossini|baleno|g2000|textwood|six sixtyeight|6ixty8ight|
-莎莎|sa sa|卓悦|bonjour|colourmix|卡莱美|万宁|mannings|屈臣氏|watsons|
-周大福|周生生|六福|谢瑞麟|tsl|英皇珠寶|emperor jewellery|三宝|三寶|
-稻香|太兴|太興|翠华|翠華|大家乐|大家樂|大快活|满记|滿記|许留山|許留山|
-添好运|添好運|鼎泰丰|鼎泰豐|喜茶|奈雪|蜜雪|海底捞|海底撈|太二|九毛九|
-元绿|元綠|千两|千両|凯施|凱施|一鸣|一鳴|何洪记|何洪記|九记牛腩|九記牛腩|
-八方云集|八方雲集|力王|百佳|parknshop|惠康|wellcome|宜家|ikea|
-丰泽|豐澤|fortress|百老汇|百老匯|broadway|苏宁|suning|顺丰|sf express|
+xxx|giordano|bossini|baleno|g2000|textwood|six sixtyeight|6ixty8ight|
+xx|sa sa|xx|bonjour|colourmix|xxx|xx|mannings|xxx|watsons|
+xxx|xxx|xx|xxx|tsl|xxxx|emperor jewellery|xx|xx|
+xx|xx|xx|xx|xx|xxx|xxx|xxx|xx|xx|xxx|xxx|
+xxx|xxx|xxx|xxx|xx|xx|xx|xxx|xxx|xx|xxx|
+xx|xx|xx|xx|xx|xx|xx|xx|xxx|xxx|xxxx|xxxx|
+xxxx|xxxx|xx|xx|parknshop|xx|wellcome|xx|ikea|
+xx|xx|fortress|xxx|xxx|broadway|xx|suning|xx|sf express|
 '''
 def clean_pat(s):
     parts = [p.strip() for p in re.split(r'[|\n]', s) if p.strip()]
     return re.compile('|'.join(re.escape(p) if not p.startswith('\\') else p for p in parts), re.I)
 BRAND_RE = clean_pat(BRANDS)
 CN_RE = clean_pat(CN_BRAND)
-# 豁免：本地小店名含品牌通用词（人工确认）
-EXACT_KEEP = set()  # 命中后逐条人工判，先不预设
+#
+EXACT_KEEP = set()  # xxxxxxxx，xxxx
 
 hits = []
 for i, r in enumerate(rows, 1):
-    nm = dec(r.get('公司名稱', '')).strip()
+    nm = dec(r.get('companyxx', '')).strip()
     reasons = []
     m = BRAND_RE.search(nm)
     if m:
-        reasons.append('国际:' + m.group(0))
+        reasons.append('xx:' + m.group(0))
     m2 = CN_RE.search(nm)
     if m2:
-        reasons.append('本地:' + m2.group(0))
+        reasons.append('xx:' + m2.group(0))
     if reasons:
-        hits.append([i, nm, r.get('類別', ''), ';'.join(reasons), r.get('數據源', '')])
+        hits.append([i, nm, r.get('xx', ''), ';'.join(reasons), r.get('datasource', '')])
 with open(os.path.join(OUT, '_ultimate_hits.csv'), 'w', encoding='utf-8-sig', newline='') as f:
-    w = csv.writer(f); w.writerow(['行号','公司名','类别','命中','来源']); w.writerows(hits)
-print('终极广谱命中', len(hits), '条 -> _ultimate_hits.csv')
+    w = csv.writer(f); w.writerow(['xx','companyx','xx','xx','xsource']); w.writerows(hits)
+print('xxxxxx', len(hits), 'x -> _ultimate_hits.csv')
 for h in hits:
     print('%d|%s|%s|%s' % (h[0], h[1], h[2], h[3]))

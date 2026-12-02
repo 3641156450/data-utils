@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ALTCHA v3 (PBKDF2 + keyPrefix) 破解 + hotfrog 清关实测"""
+"""ALTCHA v3 (PBKDF2 + keyPrefix) xx + siteA xxxx"""
 import base64, hashlib, json, struct, time, warnings
 from urllib.parse import quote
 warnings.filterwarnings('ignore')
@@ -34,7 +34,7 @@ def get_clearance(url):
     ch = s.get(CHALLENGE_URL, timeout=30, verify=False, proxies=PX).json()
     sol, took = solve(ch)
     if sol is None:
-        raise RuntimeError('PoW 求解失败')
+        raise RuntimeError('PoW xxxx')
     print(f'  solved counter={sol["counter"]} in {took:.2f}s')
     payload = base64.b64encode(json.dumps({
         'challenge': {'parameters': ch['parameters'], 'signature': ch['signature']},
@@ -46,7 +46,7 @@ def get_clearance(url):
 
 
 if __name__ == '__main__':
-    urls = [l.strip() for l in open('data/hotfrog_urls_1.txt', encoding='utf-8')]
+    urls = [l.strip() for l in open('data/siteA_urls_1.txt', encoding='utf-8')]
     u = urls[40000]
     s, r = get_clearance(u)
     print('after altcha:', r.status_code, 'len', len(r.text))

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""导出第五轮补入的 216 条（当前交付件电话 - pre_human5 备份电话），供人工逐条复核。"""
+"""xxxxxxxx 216 x（xxxxxphone - pre_human5 xxphone），xxxxxxx。"""
 import csv
 import os
 
@@ -15,12 +15,12 @@ def phone8(p):
 
 cur = list(csv.DictReader(open(os.path.join(OUT, '20261202_10000.csv'), encoding='utf-8-sig')))
 old = list(csv.DictReader(open(os.path.join(BK, '20261202_10000_pre_human5.csv'), encoding='utf-8-sig')))
-oldp = {phone8(r.get('電話', '')) for r in old}
-added = [r for r in cur if phone8(r.get('電話', '')) not in oldp]
-print('补入 %d 条' % len(added))
+oldp = {phone8(r.get('phone', '')) for r in old}
+added = [r for r in cur if phone8(r.get('phone', '')) not in oldp]
+print('xx %d x' % len(added))
 out = os.path.join(OUT, '_v5_added_review.txt')
 with open(out, 'w', encoding='utf-8') as f:
     for i, r in enumerate(added, 1):
         f.write('%d|%s|%s|%s\n' % (
-            i, r.get('類別', ''), r.get('公司名稱', ''), r.get('數據源', '')))
-print('导出', out)
+            i, r.get('xx', ''), r.get('companyxx', ''), r.get('datasource', '')))
+print('xx', out)

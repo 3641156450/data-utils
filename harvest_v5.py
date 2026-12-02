@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""第五批新协会源抓取: 金银首饰工商总会/创意产业协会/铸造业总会/建造业商会/饮食业商会。
-全部为香港本地非政府行业公会, 免费公开会员名录。输出统一字段到 data/harvest_v5_records.json。
-带并发/重试/timeout/临时文件原子替换。
+"""xxxxassociationsourcexx: xxxxxxxx/xxxxassociation/xxxxx/xxxchamber/xxxchamber。
+xxxthe regionxxxgovernmentxxxx, xxxxxxxx。xxxxxxx data/harvest_v5_records.json。
+xxx/xx/timeout/xxxxxxxx。
 """
 import requests, re, json, os, time, warnings
 warnings.filterwarnings('ignore')
@@ -27,10 +27,10 @@ def get(u, timeout=30, retry=2, enc=None):
 
 def phones(txt):
     out = []
-    # 8位连写
+#
     for m in re.finditer(r'(?<!\d)([23569]\d{7})(?!\d)', txt):
         out.append(m.group(1))
-    # 分段 xxxx xxxx
+#
     for m in re.finditer(r'(?<!\d)([23569]\d{3})[\s\-](\d{4})(?!\d)', txt):
         out.append(m.group(1) + m.group(2))
     seen = set(); res = []
@@ -49,10 +49,10 @@ def mk(name, phone, addr, email, src, url, cat):
             'source_url': url, 'category': cat}
 
 
-# ============ 1) 香港金银首饰工商总会 hkgsgu ============
+#
 def hkgsgu():
-    src = '香港金银首饰工商总会'
-    cat = '珠宝首饰'
+    src = 'the regionxxxxxxxx'
+    cat = 'xxxx'
     base = 'http://www.hkgsgu.org/member.php'
     urls = [base, base + '?type=1'] + [f'{base}?pageNum={n}&type=1' for n in range(2, 8)]
     out = []
@@ -90,17 +90,17 @@ def hkgsgu():
     return out
 
 
-# ============ 2) 香港创意产业协会 hkcia (卡片里带电话) ============
+#
 def hkcia():
-    src = '香港创意产业协会'
-    cat = '创意产业'
+    src = 'the regionxxxxassociation'
+    cat = 'xxxx'
     u = 'https://www.hkcia.org/?uid=20e'
     t = get(u, timeout=45)
     if not t:
         return []
     soup = BeautifulSoup(t, 'lxml')
     out = []
-    # 逐段: 找所有含电话的文本块, 附近找公司名(粗粒度: 按 li/div 卡片)
+#
     cards = soup.select('li, .member, .item, .card, .partner')
     seen = set()
     for c in cards:
@@ -108,7 +108,7 @@ def hkcia():
         ps = phones(txt)
         if not ps:
             continue
-        # 名字: 取卡片里第一个非电话的中文/英文串
+#
         name = ''
         for tag in c.find_all(['h2', 'h3', 'h4', 'h5', 'strong', 'b', 'a', 'span', 'div'], recursive=True):
             s = tag.get_text(' ', strip=True)
@@ -128,13 +128,13 @@ def hkcia():
     return out
 
 
-# ============ 3) 香港铸造业总会 foundry (字母页公司+详情页电话) ============
+#
 def foundry():
-    src = '香港铸造业总会'
-    cat = '金属铸造'
+    src = 'the regionxxxxx'
+    cat = 'xxxx'
     letters = 'abcdefghijklmnopqrstuvwxyz'
-    list_urls = [f'https://www.foundry.org.hk/en/member/{c}.html' for c in letters]
-    # 抓所有字母页, 收集公司名+详情链接
+    list_urls = [f'https://www.foundry.org.example/en/member/{c}.html' for c in letters]
+#
     items = []
     def flist(u):
         t = get(u)
@@ -151,23 +151,23 @@ def foundry():
         futs = [ex.submit(flist, u) for u in list_urls]
         for f in as_completed(futs):
             items.extend(f.result())
-    # 去重
+#
     ded = {}
     for nm, h in items:
         ded[h] = nm
-    # 详情页抓电话(并发)
+#
     out = []
     def fdetail(h, nm):
         if h.startswith('/'):
-            full = 'https://www.foundry.org.hk' + h
+            full = 'https://www.foundry.org.example' + h
         elif h.startswith('http'):
             full = h
         else:
-            full = 'https://www.foundry.org.hk/member/' + h
+            full = 'https://www.foundry.org.example/member/' + h
         t = get(full)
-        # 去掉页脚协会自己的电话(24635388/24645388等)
+#
         ps = [p for p in phones(t) if p not in ('24635388', '24642298', '07558461', '07558461')]
-        # 会员页可能没电话, 取第一个非协会电话
+#
         if not ps:
             return None
         return mk(nm, ps[0], '', '', src, full, cat)
@@ -183,11 +183,11 @@ def foundry():
     return out
 
 
-# ============ 4) 香港建造业商会 hkca (会员名录页) ============
+#
 def hkca():
-    src = '香港建造业商会'
-    cat = '建筑工程'
-    u = 'https://www.hkca.com.hk/'
+    src = 'the regionxxxchamber'
+    cat = 'xxxx'
+    u = 'https://www.hkca.com.rg/'
     t = get(u)
     if not t:
         return []
@@ -199,9 +199,9 @@ def hkca():
         ps = phones(txt)
         if not ps:
             continue
-        # 名字: 含"有限公司/工程/建築"的短串
+#
         nm = ''
-        for m in re.finditer(r'[\u4e00-\u9fffA-Z][\u4e00-\u9fffA-Za-z0-9\s&\.（）()]{2,50}?(?:有限公司|工程|建築|營造|集團)', txt):
+        for m in re.finditer(r'[\u4e00-\u9fffA-Z][\u4e00-\u9fffA-Za-z0-9\s&\.（）()]{2,50}?(?:ltdcompany|xx|xx|xx|xx)', txt):
             nm = m.group(0).strip()
             break
         if not nm or nm in seen:
@@ -218,7 +218,7 @@ if __name__ == '__main__':
     for fn in [hkgsgu, hkcia, foundry, hkca]:
         try:
             rs = fn()
-            print(f'{fn.__name__}: {len(rs)} 条')
+            print(f'{fn.__name__}: {len(rs)} x')
             allr.extend(rs)
         except Exception as e:
             print(f'{fn.__name__} ERR: {e}')

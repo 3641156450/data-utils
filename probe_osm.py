@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""探测 OpenStreetMap Overpass：香港带电话的企业POI数量与质量。只读。"""
+"""xx OpenStreetMap Overpass：the regionxphonexenterprisePOIxxxxx。xx。"""
 import sys, requests, json
 sys.stdout.reconfigure(encoding="utf-8")
 P={"http":"http://127.0.0.1:7890","https":"http://127.0.0.1:7890"}
@@ -9,7 +9,7 @@ ENDPOINTS=[
  "https://overpass.kumi.systems/api/interpreter",
  "https://overpass.nchc.org.tw/api/interpreter",
 ]
-# 香港 bbox: 南22.15 西113.82 北22.56 东114.44
+#
 BBOX="22.15,113.82,22.56,114.44"
 Q=f'''[out:json][timeout:120];
 (
@@ -25,10 +25,10 @@ for ep in ENDPOINTS:
         if r.status_code==200:
             d=r.json()
             els=d.get("elements",[])
-            print("  元素总数:",len(els))
-            # 统计有电话的、有名字的
+            print("  xxxx:",len(els))
+#
             both=[e for e in els if e.get("tags",{}).get("name") and (e["tags"].get("phone") or e["tags"].get("contact:phone"))]
-            print("  有名字+电话:",len(both))
+            print("  xxx+phone:",len(both))
             for e in both[:12]:
                 t=e["tags"]
                 print("   ",t.get("name"),"|",t.get("phone") or t.get("contact:phone"),"|",t.get("shop") or t.get("office") or t.get("craft") or t.get("amenity"))

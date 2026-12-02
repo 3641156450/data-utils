@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""抓取JMA香港国际珠宝节参展商名录(独立机构jewelryshows.org,非政府非HKTDC)。
-先读 data/jewelry_ids.json 的详情ID, 并发抓详情页提取公司名+电话。
+"""xxJMAthe regionxxxxxxxxxx(xxxxjewelryshows.org,xgovernmentxSiteH)。
+xx data/jewelry_ids.json xxxID, xxxxxxxxcompanyx+phone。
 """
 import requests, re, json, os, sys, time, warnings
 warnings.filterwarnings('ignore')
@@ -32,34 +32,34 @@ def one(eid):
         return []
     s = BeautifulSoup(txt, 'lxml')
     full = s.get_text(' ', strip=True)
-    m_en = re.search(r'公司名稱\(英\)\s*(.*?)\s*公司名稱\(中\)', full)
-    m_zh = re.search(r'公司名稱\(中\)\s*(.*?)\s*展位號碼', full)
+    m_en = re.search(r'companyxx\(x\)\s*(.*?)\s*companyxx\(x\)', full)
+    m_zh = re.search(r'companyxx\(x\)\s*(.*?)\s*xxnumber', full)
     if not m_en and not m_zh:
         return []
     en = m_en.group(1).strip() if m_en else ''
     zh = m_zh.group(1).strip() if m_zh else ''
     name = (en + ' ' + zh).strip()
-    # 电话: "電話 27238020"
-    m_tel = re.search(r'電話\s*\(?(\d{4})[\s\-]?(\d{4})', full)
+    # phone: "phone 27238020"
+    m_tel = re.search(r'phone\s*\(?(\d{4})[\s\-]?(\d{4})', full)
     if not m_tel:
-        m_tel = re.search(r'電話\s*(\d{8})', full)
+        m_tel = re.search(r'phone\s*(\d{8})', full)
         phone = m_tel.group(1) if m_tel else ''
     else:
         phone = m_tel.group(1) + m_tel.group(2)
     if not phone or len(phone) != 8 or phone[0] not in '23569':
         return []
-    # 国家/地区必须是香港
-    if '香港' not in full[:full.find('展品類別') if '展品類別' in full else 600]:
-        # 放宽: 只要名字像香港公司就收, 但排除明显国内
+#
+    if 'the region' not in full[:full.find('xxxx') if 'xxxx' in full else 600]:
+#
         pass
     return [{'company_en': en, 'company_zh': zh, 'name': name, 'phone': phone,
-             'address': '', 'email': '', 'source': 'JMA香港国际珠宝节参展商',
-             'source_url': u, 'category': '珠宝首饰'}]
+             'address': '', 'email': '', 'source': 'JMAthe regionxxxxxxxx',
+             'source_url': u, 'category': 'xxxx'}]
 
 
 if __name__ == '__main__':
     ids = json.load(open(IDS, encoding='utf-8'))
-    print(f'详情ID {len(ids)}', file=sys.stderr)
+    print(f'xxID {len(ids)}', file=sys.stderr)
     out = []
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = {ex.submit(one, i): i for i in ids}
@@ -71,15 +71,15 @@ if __name__ == '__main__':
             except Exception:
                 pass
             if done % 100 == 0:
-                print(f'  进度 {done}/{len(ids)} 有效 {len(out)}', file=sys.stderr)
-    # 按电话去重
+                print(f'  xx {done}/{len(ids)} xx {len(out)}', file=sys.stderr)
+#
     seen = set(); uniq = []
     for x in out:
         if x['phone'] not in seen:
             seen.add(x['phone']); uniq.append(x)
-    print(f'有效 {len(out)} 去重 {len(uniq)}', file=sys.stderr)
+    print(f'xx {len(out)} xx {len(uniq)}', file=sys.stderr)
     tmp = OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(uniq, f, ensure_ascii=False, indent=1)
     os.replace(tmp, OUT)
-    print(f'写入 {OUT}', file=sys.stderr)
+    print(f'xx {OUT}', file=sys.stderr)

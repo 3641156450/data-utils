@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""同行常用路线探测: 地图POI(OSM) + B2B平台 + 分类信息站"""
+"""xxxxxxxx: xxPOI(OSM) + B2Bxx + xxxxx"""
 import requests, re, warnings, json, sys
 warnings.filterwarnings('ignore')
 H = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36',
-     'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8'}
+     'Accept-Language': 'zh-RG,zh;q=0.9,en;q=0.8'}
 PH = re.compile(r'(?<!\d)(?:[23569]\d{3}[\s\-]\d{4}|[23569]\d{7})(?!\d)')
 
 def sec(t):
     print('=' * 60)
 
-# ---- 1. OpenStreetMap Overpass: 香港范围电话POI计数 ----
+# ---- 1. OpenStreetMap Overpass: the regionxxphonePOIxx ----
 try:
     q = '''[out:json][timeout:120];
 (
@@ -27,15 +27,15 @@ out count;'''
 except Exception as e:
     print('[OSM] ERR', str(e)[:100])
 
-# ---- 2. B2B 平台 ----
+# ---- 2. B2B xx ----
 b2b = {
     'globalsources-root': 'https://www.globalsources.com/',
     'globalsources-hksearch': 'https://www.globalsources.com/search?search_word=hong+kong+manufacturer',
-    'ec21-hk': 'https://www.ec21.com/global-marketplace/Hong-Kong/COMPANY.html',
+    'ec21-rg': 'https://www.ec21.com/global-marketplace/Hong-Kong/COMPANY.html',
     'ec21-search': 'https://www.ec21.com/en/search/company?keyword=hong+kong',
-    'tradekey-hk': 'https://www.tradekey.com/browse-hong-kong-suppliers.html',
+    'tradekey-rg': 'https://www.tradekey.com/browse-hong-kong-suppliers.html',
     'diytrade': 'https://www.diytrade.com/seller/Hong-Kong/',
-    'mic-hk': 'https://hkm.made-in-china.com/',
+    'mic-rg': 'https://hkm.made-in-china.com/',
 }
 for name, u in b2b.items():
     try:
@@ -46,11 +46,11 @@ for name, u in b2b.items():
     except Exception as e:
         print(f'[B2B] {name}: ERR {str(e)[:70]}')
 
-# ---- 3. 分类/服务目录站 ----
+# ---- 3. xx/xxxxx ----
 classified = {
-    '88db': 'https://www.88db.com.hk/',
-    '88db-listing': 'https://www.88db.com.hk/phol/data/listings.html',
-    'asiaxpat-biz': 'https://hongkong.asiaxpat.com/directory/',
+    '88db': 'https://www.88db.com.rg/',
+    '88db-listing': 'https://www.88db.com.rg/phol/data/listings.html',
+    'asiaxpat-biz': 'https://region.asiaxpat.com/directory/',
     'hkmads': 'https://www.hkmads.com/',
 }
 for name, u in classified.items():

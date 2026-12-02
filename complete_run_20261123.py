@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""2026-11-23 崩溃收尾: 对本次运行已入库的 10000 条补跑终审三轮 + 重建 xlsx(清洗非法字符).
+"""2026-11-23 xxxx: xxxxxxxxx 10000 xxxxxxx + xx xlsx(cleanxxxx).
 
-背景: daily_grow_backup.py 第 1 轮 Overture 存量入库时, openpyxl 遇名字前缀 \\x08
-抛 IllegalCharacterError, CSV 已原子写入(+10000) 但 xlsx 未重建、终审未跑。
-本脚本补齐: 终审(R1/R2/R3) -> 剔除(prune_rows, 若有) -> append_rows([]) 重建 xlsx。
+xx: daily_grow_backup.py x 1 x SiteC xxxxx, openpyxl xxxxx \\x08
+x IllegalCharacterError, CSV xxxxx(+10000) x xlsx xxx、xxxx。
+xxxxx: xx(R1/R2/R3) -> xx(prune_rows, xx) -> append_rows([]) xx xlsx。
 """
 import csv
 import os
@@ -14,7 +14,7 @@ sys.path.insert(0, BASE)
 
 import daily_grow_backup as dgb  # noqa: E402
 
-BASELINE = 42124   # 本次运行前备用池行数
+BASELINE = 42124   # xxxxxxxxxx
 
 
 def log(msg):
@@ -25,29 +25,29 @@ def main():
     with open(dgb.BACKUP_CSV, encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
     total = len(rows)
-    log(f'[收尾] 备用池 CSV 现有 {total} 行, 本次运行新增 = {total - BASELINE}')
-    assert total >= BASELINE, '行数少于基线, 数据异常, 中止'
+    log(f'[xx] xxx CSV xx {total} x, xxxxxx = {total - BASELINE}')
+    assert total >= BASELINE, 'xxxxxx, dataxx, xx'
     added = rows[BASELINE:]
 
-    # 终审三轮 (R1 禁雷 / R2 查重 / R3 质量), 与主流程同引擎
+#
     removed = dgb.multi_round_review(added, log)
     if removed:
         n = dgb.prune_rows(removed, log)
-        log(f'[收尾] 终审剔除 {n} 条')
+        log(f'[xx] xxxx {n} x')
     else:
-        log('[收尾] 终审三轮全部通过, 剔 0')
+        log('[xx] xxxxxxxx, x 0')
 
-    # append_rows([]) 原子重建 csv+xlsx (读取时 _clean_row 清洗非法字符)
+#
     old, new = dgb.append_rows([])
-    log(f'[收尾] xlsx 重建完成, 备用池 {old} -> {new} (csv/xlsx 已对齐)')
+    log(f'[xx] xlsx xxxx, xxx {old} -> {new} (csv/xlsx xxx)')
 
-    # 校验 xlsx 行数与 csv 一致
+#
     from openpyxl import load_workbook
     wb = load_workbook(dgb.BACKUP_CSV.replace('.csv', '.xlsx'), read_only=True)
     ws = wb.active
-    xlsx_rows = ws.max_row - 1  # 减表头
+    xlsx_rows = ws.max_row - 1  # xxx
     wb.close()
-    log(f'[校验] xlsx 数据行 = {xlsx_rows}, csv 数据行 = {new}, 一致 = {xlsx_rows == new}')
+    log(f'[xx] xlsx datax = {xlsx_rows}, csv datax = {new}, xx = {xlsx_rows == new}')
     return 0 if xlsx_rows == new else 1
 
 

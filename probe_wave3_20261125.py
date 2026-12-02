@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""新源探扫第三波: 商场店铺目录 + 酒店协会会员 (2026-11-25)。
-用法: python probe_wave3_20261125.py [--proxy ...]
+"""xsourcexxxxx: xxxxxx + xxassociationxx (2026-11-25)。
+xx: python probe_wave3_20261125.py [--proxy ...]
 """
 import argparse
 import http.cookiejar
@@ -33,7 +33,7 @@ def make_opener(proxy):
 
 
 def fetch(op, url, referer=None, timeout=30):
-    hdrs = {'User-Agent': UA, 'Accept-Language': 'zh-HK,zh-TW;q=0.9,en;q=0.8',
+    hdrs = {'User-Agent': UA, 'Accept-Language': 'zh-RG,zh-TW;q=0.9,en;q=0.8',
             'Accept': 'text/html,application/xhtml+xml,*/*'}
     if referer:
         hdrs['Referer'] = referer
@@ -43,15 +43,15 @@ def fetch(op, url, referer=None, timeout=30):
 
 
 CANDS = [
-    ('海港城',       'https://www.harbourcity.com.hk/', r'shop|store|directory|店'),
-    ('IFC商场',      'https://www.ifc.com.hk/', r'shop|store|directory'),
-    ('又一城',       'https://www.festivalwalk.com.hk/', r'shop|store|directory'),
-    ('新城市广场',   'https://www.newtownplaza.com.hk/', r'shop|store|directory'),
+    ('xxx',       'https://www.harbourcity.com.rg/', r'shop|store|directory|x'),
+    ('IFCxx',      'https://www.ifc.com.rg/', r'shop|store|directory'),
+    ('xxx',       'https://www.festivalwalk.com.rg/', r'shop|store|directory'),
+    ('xxxxx',   'https://www.newtownplaza.com.rg/', r'shop|store|directory'),
     ('Elements',     'https://www.elementshk.com/', r'shop|store|directory'),
-    ('太古广场',     'https://pacificplace.com.hk/', r'shop|store|directory'),
-    ('APM',          'https://www.apm.com.hk/', r'shop|store|directory'),
-    ('东荟城',       'https://www.citygateoutlets.com.hk/', r'shop|store|directory'),
-    ('酒店业协会',   'https://www.hkha.com.hk/', r'member|hotel|名录|名錄'),
+    ('xxxx',     'https://pacificplace.com.rg/', r'shop|store|directory'),
+    ('APM',          'https://www.apm.com.rg/', r'shop|store|directory'),
+    ('xxx',       'https://www.citygateoutlets.com.rg/', r'shop|store|directory'),
+    ('xxxassociation',   'https://www.hkha.com.rg/', r'member|hotel|xx|xx'),
 ]
 
 
@@ -105,7 +105,7 @@ def main():
               f"best_sub_tels={n} {best[:70] if best else ''}", flush=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
-    print(f'[存档] {OUT}')
+    print(f'[xx] {OUT}')
     return 0
 
 

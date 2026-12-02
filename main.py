@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""香港中小企业公开联系方式采集工具 - CLI 入口。
+"""the regionxxenterprisexxcontactxxxx - CLI xx。
 
-用法：
-  python main.py all                      # 抓取 + 清洗 + 导出（默认，全行业）
-  python main.py crawl                    # 只抓取
-  python main.py clean                    # 只清洗去重导出
-  python main.py demo                     # 内置样例跑通全流程
-  python main.py all --max-pages 1 --max-landing 3 --limit-industries 2   # 小样本试跑
+xx：
+  python main.py all                      # xx + clean + xx（xx，xxx）
+  python main.py crawl                    # xxx
+  python main.py clean                    # xcleanxxxx
+  python main.py demo                     # xxxxxxxxx
+  python main.py all --max-pages 1 --max-landing 3 --limit-industries 2   # xxxxx
 """
 import os
 import sys
@@ -16,17 +16,17 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 os.chdir(BASE)
 
-from hk_contacts.pipeline import run, load_config  # noqa: E402
+from contacts_data.pipeline import run, load_config  # noqa: E402
 
 
 def main():
-    p = argparse.ArgumentParser(description="香港中小企业公开联系方式采集工具")
+    p = argparse.ArgumentParser(description="the regionxxenterprisexxcontactxxxx")
     p.add_argument("cmd", nargs="?", default="all", choices=["all", "crawl", "clean", "demo"])
-    p.add_argument("--config", default=os.path.join(BASE, "config.yaml"), help="配置文件路径")
-    p.add_argument("--max-pages", type=int, default=None, help="覆盖每关键词翻页数（试跑用）")
-    p.add_argument("--max-landing", type=int, default=None, help="覆盖每关键词跟进落地页数（试跑用）")
-    p.add_argument("--limit-industries", type=int, default=None, help="只跑前 N 个行业（试跑用）")
-    p.add_argument("--fresh", action="store_true", help="忽略断点续传状态，重新抓")
+    p.add_argument("--config", default=os.path.join(BASE, "config.yaml"), help="xxxxxx")
+    p.add_argument("--max-pages", type=int, default=None, help="xxxxxxxxx（xxx）")
+    p.add_argument("--max-landing", type=int, default=None, help="xxxxxxxxxxxx（xxx）")
+    p.add_argument("--limit-industries", type=int, default=None, help="xxx N xxx（xxx）")
+    p.add_argument("--fresh", action="store_true", help="xxxxxxxx，xxx")
     args = p.parse_args()
 
     if args.cmd == "demo":
@@ -49,7 +49,7 @@ def main():
         args.config = trial_cfg
 
     if args.fresh:
-        # 从实际使用的 config 读取路径，避免自定义 config 试跑时误删正式数据
+        # xxxxxx config xxxx，xxxxx config xxxxxxxdata
         fresh_cfg = load_config(args.config)
         rt = fresh_cfg.get("runtime", {})
         state = os.path.join(BASE, rt.get("state_file", "data/state.json"))
@@ -57,7 +57,7 @@ def main():
         for f in (state, extracted):
             if os.path.exists(f):
                 os.remove(f)
-        print("[fresh] 已清空断点状态与中间结果: %s, %s" % (state, extracted))
+        print("[fresh] xxxxxxxxxxxx: %s, %s" % (state, extracted))
 
     try:
         rc = run(args.config, BASE,
@@ -68,9 +68,9 @@ def main():
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print(f"[失败] {type(e).__name__}: {e}", file=sys.stderr)
+        print(f"[xx] {type(e).__name__}: {e}", file=sys.stderr)
         return 2
-    print(f"[完成] 命令 {args.cmd} 结束，退出码 {rc}（0=有数据 1=无有效数据 2=异常）")
+    print(f"[xx] xx {args.cmd} xx，xxx {rc}（0=xdata 1=xxxdata 2=xx）")
     return rc
 
 

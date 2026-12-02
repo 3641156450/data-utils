@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第八批: 水喉洁具/洋服总会/金属制造/印艺/皮业/模具/制衣 等会员名录。
-复用 v7 通用解析(table + blocks)。输出 data/harvest_v8_records.json
+"""xxx: xxxx/xxxx/xxmfg/xx/xx/xx/xx xxxxx。
+xx v7 xxxx(table + blocks)。xx data/harvest_v8_records.json
 """
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,15 +11,15 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, 'data', 'harvest_v8_records.json')
 
 SOURCES = [
-    ('香港水喉洁具业商会', 'https://hkpswta.com/product-list.php', '五金建材', 'table'),
-    ('香港洋服总会', 'https://www.hktahk.com/members-ch/', '服装制造', 'blocks'),
-    ('香港金属制造业协会', 'http://www.hkmma.org.hk/co-list.php', '金属制造', 'blocks'),
-    ('香港印艺学会', 'https://www.hkprinters.org', '印刷', 'blocks'),
-    ('香港皮业商会', 'http://www.leatherassn.com/member_chi.php', '皮革', 'blocks'),
-    ('香港模具协会', 'https://hkmdc.org.hk/tc/member_directory.php', '模具制造', 'blocks'),
-    ('香港制衣业总商会', 'https://www.garment.org.hk', '服装制造', 'blocks'),
-    ('香港表面处理学会', 'http://www.hksfs.org.hk/inf/28052/%E5%85%AC%E5%8F%B8%E6%9C%83%E5%93%A1?menuspath=28052', '表面处理', 'blocks'),
-    ('香港傢俬装饰厂商总会', 'https://www.hkfa.hk/cms/catDetail/40143', '傢俬', 'blocks'),
+    ('the regionxxxxxchamber', 'https://hkpswta.com/product-list.php', 'xxxx', 'table'),
+    ('the regionxxxx', 'https://www.hktahk.com/members-ch/', 'xxmfg', 'blocks'),
+    ('the regionxxmfgxassociation', 'http://www.hkmma.org.example/co-list.php', 'xxmfg', 'blocks'),
+    ('the regionxxxx', 'https://www.hkprinters.org', 'xx', 'blocks'),
+    ('the regionxxchamber', 'http://www.leatherassn.com/member_chi.php', 'xx', 'blocks'),
+    ('the regionxxassociation', 'https://hkmdc.org.example/tc/member_directory.php', 'xxmfg', 'blocks'),
+    ('the regionxxxxchamber', 'https://www.garment.org.example', 'xxmfg', 'blocks'),
+    ('the regionxxxxxx', 'http://www.hksfs.org.example/inf/28052/%E5%85%AC%E5%8F%B8%E6%9C%83%E5%93%A1?menuspath=28052', 'xxxx', 'blocks'),
+    ('the regionxxxxxxxx', 'https://www.hkfa.rg/cms/catDetail/40143', 'xx', 'blocks'),
 ]
 
 if __name__ == '__main__':
@@ -34,7 +34,7 @@ if __name__ == '__main__':
         futs = [ex.submit(work, *s) for s in SOURCES]
         for f in as_completed(futs):
             name, rs = f.result()
-            print(f'{name}: {len(rs)} 条')
+            print(f'{name}: {len(rs)} x')
             allr.extend(rs)
     tmp = OUT + '.tmp'
     json.dump(allr, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

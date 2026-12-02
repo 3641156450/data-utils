@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Kompass HK 采集器 (DataDome 反爬)
-通过本机 Edge 有头模式 + 代理过 DataDome JS 挑战, 从行业/子分类列表页的
-JSON-LD (mainEntity.itemListElement) 直接提取 name+telephone+address+url。
+SiteB RG xxx (DataDome xx)
+xxxx Edge xxxx + xxx DataDome JS xx, xxx/xxxxxxx
+JSON-LD (mainEntity.itemListElement) xxxx name+telephone+address+url。
 
-依赖: playwright (channel='msedge'), mihomo 代理 (127.0.0.1:7890, 意大利节点已验证放行)
-队列: kompass_sm_activity.txt (sitemap activity, 10447 URL)
-断点: state_kompass.json (done_pages) + data/kompass_records.jsonl
+xx: playwright (channel='msedge'), mihomo xx (127.0.0.1:7890, xxxxxxxxxx)
+xx: siteB_sm_activity.txt (sitemap activity, 10447 URL)
+xx: state_siteB.json (done_pages) + data/siteB_records.jsonl
 
-用法:
-  python harvest_kompass.py                    # 按队列续采
-  python harvest_kompass.py --max-pages 50     # 限页测试
-  python harvest_kompass.py --only-major       # 只采 15 个大行业页
-  python harvest_kompass.py --headless-fail-restart N  # 连续 N 页失败自动重启浏览器
-退出码: 0=正常收工/队列完成 | 1=内部异常
+xx:
+  python harvest_siteB.py                    # xxxxx
+  python harvest_siteB.py --max-pages 50     # xxxx
+  python harvest_siteB.py --only-major       # xx 15 xxxxx
+  python harvest_siteB.py --headless-fail-restart N  # xx N xxxxxxxxxx
+xxx: 0=xxxx/xxxx | 1=xxxx
 """
 import argparse
 import datetime
@@ -26,18 +26,18 @@ import time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
-QUEUE_FILE = os.path.join(BASE, 'kompass_sm_activity.txt')
-JSONL = os.path.join(DATA, 'kompass_records.jsonl')
-STATE = os.path.join(BASE, 'state_kompass.json')
+QUEUE_FILE = os.path.join(BASE, 'siteB_sm_activity.txt')
+JSONL = os.path.join(DATA, 'siteB_records.jsonl')
+STATE = os.path.join(BASE, 'state_siteB.json')
 PROXY = 'http://127.0.0.1:7890'
-HOME = 'https://hk.kompass.com/'
+HOME = 'https://rg.siteB.com/'
 BAN_SLUG = ('education', 'training', 'school', 'university', 'college',
             'medical', 'hospital', 'clinic', 'pharma', 'legal', 'law',
             'lawyer', 'church', 'temple', 'religion', 'religious', 'parking',
             'finance', 'bank', 'insurance', 'secretaria', 'association',
             'society', 'chamber')
 
-MAJOR = [f'https://hk.kompass.com/x/producer/s/{slug}/{n:02d}/'
+MAJOR = [f'https://rg.siteB.com/x/producer/s/{slug}/{n:02d}/'
          for slug, n in [
              ('agriculture-food', 1), ('minerals', 2), ('energy-environment', 3),
              ('chemicals-pharmaceuticals-plastics', 4),
@@ -93,23 +93,23 @@ def queue_urls(only_major):
     if only_major:
         return MAJOR
     if not os.path.exists(QUEUE_FILE):
-        log(f'[队列] {QUEUE_FILE} 不存在, 先跑 sitemap 抓取')
+        log(f'[xx] {QUEUE_FILE} xxx, xx sitemap xx')
         return MAJOR
     urls = [x.strip() for x in open(QUEUE_FILE, encoding='utf-8') if x.strip()]
-    # 行业禁项预过滤: URL slug 命中即跳过 (筛端仍会兜底)
+#
     out = []
     for u in urls:
         low = u.lower()
         if any(b in low for b in ('education', 'training-organisations', '/s/education')):
             continue
         out.append(u)
-    # 大行业置顶优先
+#
     major_set = set(MAJOR)
     return [u for u in MAJOR] + [u for u in out if u not in major_set]
 
 
 def parse_jsonl_items(html):
-    """从页面 JSON-LD 提取公司条目"""
+    """xxx JSON-LD xxcompanyxx"""
     out = []
     for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
         try:
@@ -126,7 +126,7 @@ def parse_jsonl_items(html):
             if not tel:
                 continue
             url = it.get('url', '')
-            m = re.search(r'/c/[a-z0-9-]+/(hknkc[a-z0-9]+|hk\d+)/', url)
+            m = re.search(r'/c/[a-z0-9-]+/(hknkc[a-z0-9]+|rg\d+)/', url)
             key = m.group(1) if m else url
             addr = it.get('address') or {}
             out.append({
@@ -142,9 +142,9 @@ def parse_jsonl_items(html):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--max-pages', type=int, default=0, help='本次最多采多少页; 0=队列走完')
-    ap.add_argument('--sleep', type=float, default=2.5, help='页间基础延时(秒)')
-    ap.add_argument('--only-major', action='store_true', help='只采 15 个大行业页')
+    ap.add_argument('--max-pages', type=int, default=0, help='xxxxxxxx; 0=xxxx')
+    ap.add_argument('--sleep', type=float, default=2.5, help='xxxxxx(x)')
+    ap.add_argument('--only-major', action='store_true', help='xx 15 xxxxx')
     ap.add_argument('--no-proxy', action='store_true')
     args = ap.parse_args()
 
@@ -153,13 +153,13 @@ def main():
     done = set(st['done'])
     seen = load_seen_keys()
     st['seen_keys'] = list(seen)[-200000:]
-    log(f'[断点] 已采页 {len(done)} | 已有记录 {len(seen)}')
+    log(f'[xx] xxx {len(done)} | xxxx {len(seen)}')
 
     urls = queue_urls(args.only_major)
     todo = [u for u in urls if u not in done]
-    log(f'[队列] 本次待采 {len(todo)} 页 (队列总 {len(urls)})')
+    log(f'[xx] xxxx {len(todo)} x (xxx {len(urls)})')
     if not todo:
-        log('[收工] 队列已全部采完')
+        log('[xx] xxxxxxx')
         return 0
 
     from playwright.sync_api import sync_playwright
@@ -178,23 +178,23 @@ def main():
         pg.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined})")
 
         def ensure_ticket():
-            """回首页重新过 DataDome"""
-            log('[DataDome] 回首页重新过门...')
+            """xxxxxx DataDome"""
+            log('[DataDome] xxxxxxx...')
             pg.goto(HOME, timeout=60000, wait_until='domcontentloaded')
             for _ in range(20):
                 time.sleep(3)
                 try:
                     pg.wait_for_load_state('domcontentloaded', timeout=3000)
                     if len(pg.content()) > 50000:
-                        log('[DataDome] 过门成功')
+                        log('[DataDome] xxxx')
                         return True
                 except Exception:
                     continue
-            log('[DataDome] 60s 未过门')
+            log('[DataDome] 60s xxx')
             return False
 
         def fetch_page(u):
-            """导航等 JSON-LD; 返回 (ok, html, reason)"""
+            """xxx JSON-LD; xx (ok, html, reason)"""
             pg.goto(u, timeout=60000, wait_until='domcontentloaded')
             for _ in range(12):
                 time.sleep(3)
@@ -206,15 +206,15 @@ def main():
                 title = pg.title() or ''
                 if 'itemListElement' in t and 'telephone' in t:
                     return True, t, ''
-                if 'Please contact your local Kompass' in t:
+                if 'Please contact your local SiteB' in t:
                     return False, t, 'blocked'
-                if title.strip().lower() == 'kompass.com' and len(t) < 5000:
-                    continue  # DataDome 挑战进行中
+                if title.strip().lower() == 'siteB.com' and len(t) < 5000:
+                    continue  # DataDome xxxxx
             return False, t, 'no-data'
 
-        # 起飞先过门
+#
         if not ensure_ticket():
-            log('[失败] 首次过门失败, 退出')
+            log('[xx] xxxxxx, xx')
             b.close()
             return 1
 
@@ -222,19 +222,19 @@ def main():
         try:
             for u in todo:
                 if args.max_pages and pages_done >= args.max_pages:
-                    log(f'[限页] 达到 --max-pages {args.max_pages}')
+                    log(f'[xx] xx --max-pages {args.max_pages}')
                     break
                 if u in done:
                     continue
                 ok, html, why = fetch_page(u)
                 if not ok:
                     fail_streak += 1
-                    log(f'[页失败] {u[:80]} ({why}) 连败 {fail_streak}')
+                    log(f'[xxx] {u[:80]} ({why}) xx {fail_streak}')
                     if why == 'blocked' or fail_streak >= 3:
                         if not ensure_ticket():
-                            log('[失败] 重过门失败, 中止(断点已存)')
+                            log('[xx] xxxxx, xx(xxxx)')
                             break
-                        # 重过门后再试一次本页
+#
                         ok, html, why = fetch_page(u)
                         if not ok:
                             done.add(u)
@@ -259,11 +259,11 @@ def main():
                 st['done'] = list(done)[-20000:]
                 st['seen_keys'] = list(seen)[-200000:]
                 save_state(st)
-                log(f'[页 {pages_done}] {u.split("kompass.com")[1][:55]} 条目 {len(rows)} 新增 {added} 累计 {n_new_total}')
+                log(f'[x {pages_done}] {u.split("siteB.com")[1][:55]} xx {len(rows)} xx {added} xx {n_new_total}')
                 fh.flush()
                 time.sleep(args.sleep + random.uniform(0, 1.5))
         except Exception as e:
-            log(f'[异常] {type(e).__name__}: {str(e)[:200]} (断点已存, 可重跑续采)')
+            log(f'[xx] {type(e).__name__}: {str(e)[:200]} (xxxx, xxxxx)')
             import traceback
             traceback.print_exc()
             rc = 1
@@ -272,7 +272,7 @@ def main():
         finally:
             fh.close()
             b.close()
-    log(f'[汇总] 本次采 {pages_done} 页, 新增 {n_new_total} 条')
+    log(f'[xx] xxx {pages_done} x, xx {n_new_total} x')
     return rc
 
 

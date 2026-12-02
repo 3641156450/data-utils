@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""抓取香港展览会议业协会会员名录(独立协会exhibitions.org.hk)。17页。"""
+"""xxthe regionxxxxxassociationxxxx(xxassociationexhibitions.org.example)。17x。"""
 import requests, re, json, os, time, warnings
 warnings.filterwarnings('ignore')
 from bs4 import BeautifulSoup
@@ -24,7 +24,7 @@ def get(u, timeout=20):
 
 
 def page(p):
-    u = 'https://exhibitions.org.hk/members-directory' + (f'?sf_paged={p}' if p > 1 else '')
+    u = 'https://exhibitions.org.example/members-directory' + (f'?sf_paged={p}' if p > 1 else '')
     txt = get(u)
     if not txt:
         return []
@@ -38,13 +38,13 @@ def page(p):
         phone = m.group(1) + m.group(2)
         if phone[0] not in '23569':
             continue
-        # 往前找公司名: 最近的含英文且非会员级别/地址/纯门牌的行
+#
         name = ''
         for j in range(i - 1, max(-1, i - 7), -1):
             cand = lines[j]
             if NOPHONE.match(cand):
                 continue
-            if re.match(r'^Unit|^Room|^Rm\.|^\d+[/F]|^Floor|^Block|^G/F|^\d+\s|Hong Kong|Kowloon|N\.T\.|Centre|Tower|Building|Road|Street', cand, re.I):
+            if re.match(r'^Unit|^Room|^Rm\.|^\d+[/F]|^Floor|^Block|^G/F|^\d+\s|Region|Kowloon|N\.T\.|Centre|Tower|Building|Road|Street', cand, re.I):
                 continue
             if re.search(r'[A-Za-z]{3,}', cand) and len(cand) >= 4 and len(cand) <= 70:
                 name = cand
@@ -52,8 +52,8 @@ def page(p):
         if not name or len(name) < 4:
             continue
         out.append({'company_en': name, 'company_zh': '', 'name': name, 'phone': phone,
-                    'address': '', 'email': '', 'source': '香港展览会议业协会',
-                    'source_url': u, 'category': '会展服务'})
+                    'address': '', 'email': '', 'source': 'the regionxxxxxassociation',
+                    'source_url': u, 'category': 'xxxx'})
     return out
 
 
@@ -70,7 +70,7 @@ if __name__ == '__main__':
     for x in out:
         if x['phone'] not in seen:
             seen.add(x['phone']); uniq.append(x)
-    print(f'抓取 {len(out)} 去重 {len(uniq)}')
+    print(f'xx {len(out)} xx {len(uniq)}')
     for x in uniq[:8]:
         print('  ', x['name'][:45], '|', x['phone'])
     tmp = OUT + '.tmp'

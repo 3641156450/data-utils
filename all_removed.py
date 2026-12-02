@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-r"""统一的「全部历史被剔名」防回流表。
+r"""xxx「xxxxxxx」xxxx。
 
-修复机制性漏洞：apply_human_review4.load_removed_names() 的 AUDITS 只到第三轮，
-第四/五/六轮 + 终局清零 + 最后一次复核的留档都没并进来，导致 miss sixty、
-china logistics group 这类历史剔名反复回流。
+xxxxxxx：apply_human_review4.load_removed_names() x AUDITS xxxxx，
+xx/x/xx + xxxx + xxxxxxxxxxxxxx，xx miss sixty、
+china logistics group xxxxxxxxxx。
 
-所有补量脚本一律 import 本模块的 all_removed_names()，不再各自拼 AUDITS。
+xxxxxxxx import xxxx all_removed_names()，xxxxx AUDITS。
 """
 import csv
 import os
@@ -44,11 +44,11 @@ def all_removed_names():
             continue
         with open(p, encoding='utf-8-sig', newline='') as f:
             for r in csv.DictReader(f):
-                nm = norm(r.get('公司名称') or r.get('公司名稱') or '')
+                nm = norm(r.get('companyxx') or r.get('companyxx') or '')
                 if nm:
                     s.add(nm)
-    s.add(norm('养和堂 (观塘)'))
-    # 硬编码在脚本里但从未进留档的老剔名
+    s.add(norm('xxx (xx)'))
+#
     s.add(norm('Miss Sixty'))
     s.add(norm('W Interiors Limited'))
     s.add(norm('china logistics group ltd'))
@@ -57,6 +57,6 @@ def all_removed_names():
 
 if __name__ == '__main__':
     s = all_removed_names()
-    print('统一防回流被剔名 %d 条' % len(s))
+    print('xxxxxxxx %d x' % len(s))
     for x in ('misssixty', 'chinalogisticsgroup', 'winteriorsltd'):
         print('  %s -> %s' % (x, x in s))

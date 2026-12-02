@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""YP 香港黄页采集器(直连零反爬, 源7)。
+"""YP the regionyellowpagesxxx(xxxxx, source7)。
 
-入口:
-  https://www.yp.com.hk/Category/{大类}/zh  →  子分类(/Category/{大类}/{中类}/{子类}/p1/zh)
-  → 分页列表(p1..pN) → 列表页直接带 tel:NNNNNNNN + 公司名(每页 20 条, 无需进详情页)
+xx:
+  https://www.yp.com.rg/Category/{xx}/zh  →  xxx(/Category/{xx}/{xx}/{xx}/p1/zh)
+  → xxxx(p1..pN) → xxxxxx tel:NNNNNNNN + companyx(xx 20 x, xxxxxx)
 
-用法:
-  python harvest_yp.py --max-pages 0        # 采到队列走完
-  python harvest_yp.py --max-pages 200      # 本次最多翻 200 个列表页
-  python harvest_yp.py --rediscover         # 重建子分类队列(大类页变更时)
+xx:
+  python harvest_yp.py --max-pages 0        # xxxxxx
+  python harvest_yp.py --max-pages 200      # xxxxx 200 xxxx
+  python harvest_yp.py --rediscover         # xxxxxxx(xxxxxx)
 
-退出码: 0=成功 | 1=内部异常 | 2=连续多页失败(疑似被拦, 断点已存可重跑)
-记录格式(jsonl): {'key','name','phone','email','url','cat'}
-  key = 列表页URL#tel#name(同一商户同页只记一次)
+xxx: 0=xx | 1=xxxx | 2=xxxxxx(xxxx, xxxxxxx)
+xxxx(jsonl): {'key','name','phone','email','url','cat'}
+  key = xxxURL#tel#name(xxxxxxxxxx)
 """
 import argparse
 import json
@@ -30,12 +30,12 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
 JSONL = os.path.join(DATA, 'yp_records.jsonl')
 STATE = os.path.join(DATA, 'state_yp.json')
-HOST = 'https://www.yp.com.hk'
+HOST = 'https://www.yp.com.rg'
 SLEEP = 1.0
 RETRY = 4
 BAN_STREAK = 15
 
-# 12 个大类(首页导航)
+#
 TOP_CATS = [
     'Business-Professional-Services', 'Printing-Office-Equipment',
     'Transportation-Logistics', 'Construction-Decoration-Environmental-Engineering',
@@ -50,15 +50,15 @@ RE_TEL = re.compile(
 RE_TEL_PLAIN = re.compile(r'href="tel:(\d{8})"')
 
 sys.path.insert(0, BASE)
-from harvest_opendi import map_cats  # 英文分类 → 中文禁行业词, 对齐 ban_rules
+from harvest_siteE import map_cats  # xxxx → xxxxxx, xx ban_rules
 
 
 def fetch(url):
-    """GET 带重试退避; 返回 (status, html|None)"""
+    """GET xxxxx; xx (status, html|None)"""
     for k in range(RETRY):
         try:
             r = cr.get(url, impersonate='safari184', timeout=25,
-                       headers={'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8'})
+                       headers={'Accept-Language': 'zh-RG,zh;q=0.9,en;q=0.8'})
             if r.status_code == 200:
                 return 200, r.text
             time.sleep(2 ** k + random.random())
@@ -85,7 +85,7 @@ def save_state(st):
 
 
 def discover():
-    """从 12 个大类页抓全部子分类 URL(p1/zh); 零结果自动重试一次(防空壳变体页)"""
+    """x 12 xxxxxxxxxx URL(p1/zh); xxxxxxxxx(xxxxxx)"""
     queue = []
     for c in TOP_CATS:
         subs = []
@@ -98,16 +98,16 @@ def discover():
                 break
             time.sleep(3)
         if not subs:
-            print(f'[发现] 大类 {c} 两轮均 0 子分类, 跳过(可 --rediscover 重试)')
+            print(f'[xx] xx {c} xxx 0 xxx, xx(x --rediscover xx)')
             continue
         queue.extend(f'{HOST}{s}' for s in subs)
-        print(f'[发现] {c}: {len(subs)} 子分类 (累计 {len(queue)})')
+        print(f'[xx] {c}: {len(subs)} xxx (xx {len(queue)})')
         time.sleep(SLEEP)
     return queue
 
 
 def parse_list(html, page_url):
-    """列表页 → 记录列表; 电话+公司名成对提取"""
+    """xxx → xxxx; phone+companyxxxxx"""
     recs, seen = [], set()
     for tel, name in RE_TEL.findall(html):
         name = name.strip()
@@ -124,21 +124,21 @@ def parse_list(html, page_url):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-pages', type=int, default=0,
-                    help='本次最多翻的列表页数; 0=采到队列走完')
+                    help='xxxxxxxxxx; 0=xxxxxx')
     ap.add_argument('--sleep', type=float, default=SLEEP)
     ap.add_argument('--rediscover', action='store_true',
-                    help='重建子分类队列(忽略已存队列)')
+                    help='xxxxxxx(xxxxxx)')
     args = ap.parse_args()
 
     st = load_state()
     if args.rediscover or not st.get('queue'):
-        print('[发现] 抓取子分类队列...')
+        print('[xx] xxxxxxx...')
         st['queue'] = discover()
         st['done'] = []
         save_state(st)
-    print(f'[队列] {len(st["queue"])} 子分类, 已完成 {len(st["done"])}')
+    print(f'[xx] {len(st["queue"])} xxx, xxx {len(st["done"])}')
 
-    pages = 0       # 本次翻页数
+    pages = 0       # xxxxx
     total_new = 0
     fail_streak = 0
     out = open(JSONL, 'a', encoding='utf-8')
@@ -155,7 +155,7 @@ def main():
             if code != 200 or not html:
                 fail_streak += 1
                 if fail_streak >= BAN_STREAK:
-                    print(f'[阻断] 连续 {fail_streak} 页失败, 断点已存, 退出码 2')
+                    print(f'[xx] xx {fail_streak} xxx, xxxx, xxx 2')
                     out.close(); save_state(st); sys.exit(2)
                 break
             fail_streak = 0
@@ -168,8 +168,8 @@ def main():
             total_new += n_new
             out.flush()
             if pno % 5 == 0 or (pno == 1 and len(st['queue']) <= 3):
-                print(f'[采] p{pno} {url.split("/Category/")[1][:50]}: +{n_new} (本次累计 {total_new})')
-            # 采尽判定: 空页收尾; 但同页号返回数据却零新增也计数(翻页超界回显第一页的坑)
+                print(f'[x] p{pno} {url.split("/Category/")[1][:50]}: +{n_new} (xxxx {total_new})')
+#
             if not recs:
                 break
             if pno >= 200:
@@ -178,12 +178,12 @@ def main():
             time.sleep(args.sleep + random.random() * 0.5)
         st['done'].append(cat_url)
         if args.max_pages and pages >= args.max_pages:
-            print(f'[限额] 本次翻页达 {args.max_pages}, 断点已存')
+            print(f'[xx] xxxxx {args.max_pages}, xxxx')
             break
 
     out.close()
     save_state(st)
-    print(f'[汇总] 本次翻页 {pages}, 新记录 {total_new}, 队列完成 {len(st["done"])}/{len(st["queue"])}')
+    print(f'[xx] xxxx {pages}, xxx {total_new}, xxxx {len(st["done"])}/{len(st["queue"])}')
     sys.exit(0)
 
 

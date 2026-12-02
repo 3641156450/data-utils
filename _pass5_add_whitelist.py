@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""第五轮补入白名单：12 条人工逐条读过的明确本地实业。"""
+"""xxxxxxxx：12 xxxxxxxxxxxxxx。"""
 ADD_NAMES = [
-    '蝦妹記粉麵',
-    '興發海鮮',
-    '新水記火鍋',
-    '財記火鍋飯店',
-    '長旺車仔麵',
-    '金寶粥店',
-    '雲川風味米線館',
-    '金萊原盅蒸飯',
-    '澳門翠苑茶餐廳',
-    '肥婆魚蛋麵家',
-    '培仔海鮮',
-    '中國冰室',
+    'xxxxx',
+    'xxxx',
+    'xxxxx',
+    'xxxxxx',
+    'xxxxx',
+    'xxxx',
+    'xxxxxxx',
+    'xxxxxx',
+    'xxxxxxx',
+    'xxxxxx',
+    'xxxx',
+    'xxxx',
 ]

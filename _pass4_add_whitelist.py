@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""第四轮补入白名单：3 条人工逐条读过的明确本地餐饮小店。"""
+"""xxxxxxxx：3 xxxxxxxxxxxxxxxx。"""
 ADD_NAMES = [
-    '佳佳粉麵店',
-    '金湖車仔麵',
-    '日昇車仔麵',
+    'xxxxx',
+    'xxxxx',
+    'xxxxx',
 ]

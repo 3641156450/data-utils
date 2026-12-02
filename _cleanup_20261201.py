@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""工作目录清理 2026-12-01 —— 用户确认: 纯垃圾+明确备份+灰色地带, 命脉死保.
-删除走 Windows 回收站(SHFileOperationW, FOF_ALLOWUNDO), 可恢复.
-用法: python -X utf8 _cleanup_20261201.py [--apply]  不带 --apply 仅 dry-run.
+"""xxxxxx 2026-12-01 —— xxxx: xxx+xxxx+xxxx, xxxx.
+xxx Windows xxx(SHFileOperationW, FOF_ALLOWUNDO), xxx.
+xx: python -X utf8 _cleanup_20261201.py [--apply]  xx --apply x dry-run.
 """
 import ctypes
 import os
@@ -12,73 +12,73 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 APPLY = '--apply' in sys.argv
 
-# ---------- 死保清单(绝不删) ----------
+# ---------- xxxx(xxx) ----------
 KEEP_EXPLICIT = {
-    # 正式数据 / 抑制表
-    'data/hk_contacts_backup.csv',
-    'data/hk_contacts_deliver_60000.csv',
-    'data/hk_contacts_main10000.csv',
+#
+    'data/rg_contacts_backup.csv',
+    'data/rg_contacts_deliver_60000.csv',
+    'data/rg_contacts_main10000.csv',
     'data/delivered_history.txt',
-    # 断点底账
-    'state_deco.json', 'state_kompass.json', 'state_malls.json', 'state_toby.json',
-    'data/state_europages.json', 'data/state_ingest.json', 'data/state_opendi.json',
-    'data/state_osm.json', 'data/state_overture.json', 'data/state_tripadvisor.json',
-    'kompass_sm_activity.txt', 'data/hotfrog_urls_1.txt', 'data/hotfrog_urls_2.txt',
-    # 采集记录底账
-    'data/hotfrog_records.jsonl', 'data/kompass_records.jsonl', 'data/mall_records.jsonl',
-    'data/opendi_records.jsonl', 'data/osm_records.jsonl', 'data/toby_records.jsonl',
-    'data/tripadvisor_records.jsonl', 'data/overture_records.jsonl', 'data/overture_hk.parquet',
-    # 审计凭证(剔除清单/盲审)
+#
+    'state_deco.json', 'state_siteB.json', 'state_malls.json', 'state_siteD.json',
+    'data/state_europages.json', 'data/state_ingest.json', 'data/state_siteE.json',
+    'data/state_osm.json', 'data/state_siteC.json', 'data/state_siteF.json',
+    'siteB_sm_activity.txt', 'data/siteA_urls_1.txt', 'data/siteA_urls_2.txt',
+#
+    'data/siteA_records.jsonl', 'data/siteB_records.jsonl', 'data/mall_records.jsonl',
+    'data/siteE_records.jsonl', 'data/osm_records.jsonl', 'data/siteD_records.jsonl',
+    'data/siteF_records.jsonl', 'data/siteC_records.jsonl', 'data/siteC_hk.parquet',
+#
     'data/pool_removed_delivered_20261201.csv', 'data/pool_removed_industry_20261201.csv',
     'data/deliver_removed_20261126.csv', 'data/repair_junk_removed_20261126.csv',
     'data/blind_audit_20261126.json',
-    # 规则文档 / 配置
-    'HR初筛对照表.md', 'README.md', 'config.yaml', 'config.demo.yaml',
+#
+    'HRxfilterxxx.md', 'README.md', 'config.yaml', 'config.demo.yaml',
     'config.trial.yaml', 'requirements.txt', 'run.bat',
 }
-# 所有 .py 脚本死保 —— ban_rules 的 AST 从历史排雷脚本收集, 一个都不能丢
+# xx .py xxxx —— ban_rules x AST xxxxxxxxx, xxxxxx
 KEEP_SUFFIX = ('.py',)
 
-# ---------- 删除清单 ----------
-# A. 纯垃圾: 缓存 / 探测页 / 图片 / 临时脚本
+# ---------- xxxx ----------
+#
 TRASH_A = [
     '__pycache__',
     'cp_block.html', 'kp_block.html', 'eaa_result.html', 'eaa_captcha.png', 'sample_input.html',
-    'kompass_edge.html', 'kompass_headed.html', 'kompass_hk.html', 'kompass_hk2.html',
-    'kompass_hk_main.html', 'kompass_hkhome.html', 'kompass_list.html', 'kompass_s11.html',
-    'kompass_view.png', 'kompass_view2.png', 'kompass_cookies.json',
-    'kompass_sm_activity-localization.txt', 'kompass_sm_localization.txt',
+    'siteB_edge.html', 'siteB_headed.html', 'siteB_hk.html', 'siteB_hk2.html',
+    'siteB_hk_main.html', 'siteB_hkhome.html', 'siteB_list.html', 'siteB_s11.html',
+    'siteB_view.png', 'siteB_view2.png', 'siteB_cookies.json',
+    'siteB_sm_activity-localization.txt', 'siteB_sm_localization.txt',
     'probe2.html', 'probe3.html', 'probe6.html', 'probe7.html', 'probe_ck.txt',
     'probe_d1.html', 'probe_deco2.html', 'probe_deco_company.html', 'probe_deco_detail.html',
     'probe_deco_p.html', 'probe_decoman.html', 'probe_dt.html', 'probe_dt2.html',
-    'probe_mega.html', 'probe_new.html', 'probe_ntp_api.json', 'probe_toby.html',
-    'probe_toby_biz.html', 'probe_toby_client.js', 'probe_toby_ds.html', 'probe_toby_pro.html',
-    'probe_toby_sitemap-merchant.xml', 'probe_toby_sitemap.xml', 'probe_toby_sm2.xml',
-    'probe_toby_store.xml',
-    'list_junk.py.tmp',  # 占位, list_junk.py 本身是 .py 死保, 不删
+    'probe_mega.html', 'probe_new.html', 'probe_ntp_api.json', 'probe_siteD.html',
+    'probe_siteD_biz.html', 'probe_siteD_client.js', 'probe_siteD_ds.html', 'probe_siteD_pro.html',
+    'probe_siteD_sitemap-merchant.xml', 'probe_siteD_sitemap.xml', 'probe_siteD_sm2.xml',
+    'probe_siteD_store.xml',
+    'list_junk.py.tmp',  # xx, list_junk.py xxx .py xx, xx
     'data/_altcha_page.html', 'data/_altcha_widget.js', 'data/_cp_dine.html',
     'data/_cp_shop.html', 'data/_epc.html', 'data/_hc_dine.html', 'data/_hc_probe.html',
     'data/_twp.html', 'data/_omniscan.txt', 'data/_r1_eyeball.txt', 'data/_r2_eyeball.txt',
     'data/_round2_eyeball.txt', 'data/_audit_final.txt',
-    'data/hk_contacts_backup', 'data/clean_increment_test.csv',
+    'data/rg_contacts_backup', 'data/clean_increment_test.csv',
     'data/overlap_report_20261201.csv', 'data/europages_records.jsonl',
     'data/discarded_yp_banned_source.jsonl',
 ]
 TRASH_A_GLOB = ['data/probe_*.json']
 
-# B. 明确备份: .bak/.stage/旧库目录/preclean与clean副本
+#
 TRASH_B = [
     'data/backup_before_clear_20261124',
-    'state_toby.json.bak_20261129', 'state_toby.json.stage_20261129',
-    'data/state_ingest.json.bak_20261129', 'data/toby_records.jsonl.bak_20261129',
+    'state_siteD.json.bak_20261129', 'state_siteD.json.stage_20261129',
+    'data/state_ingest.json.bak_20261129', 'data/siteD_records.jsonl.bak_20261129',
     'data/final_nongov_10000.backup.json',
-    'data/hk_contacts_backup_preclean_20261201.csv',
-    'data/hk_contacts_backup_clean_20261201.csv',
-    'data/hk_contacts_backup.xlsx', 'data/hk_contacts_main10000.xlsx',
-    'data/hk_contacts_pure.csv', 'data/hk_contacts_pure.xlsx',
+    'data/rg_contacts_backup_preclean_20261201.csv',
+    'data/rg_contacts_backup_clean_20261201.csv',
+    'data/rg_contacts_backup.xlsx', 'data/rg_contacts_main10000.xlsx',
+    'data/rg_contacts_pure.csv', 'data/rg_contacts_pure.xlsx',
 ]
 
-# C. 灰色地带: 早期中间数据 / 目录 / 历史报告 md
+#
 TRASH_C = [
     'data/final_10000.json', 'data/final_nongov.json', 'data/final_pure_assoc.json',
     'data/clean_assoc_base.json', 'data/clean_assoc_only.json', 'data/pure_assoc_base.json',
@@ -92,17 +92,17 @@ TRASH_C = [
     'data/gov_records.json', 'data/hkkp.html',
     'data/assoc', 'data/assoc_discover', 'data/assoc_pages', 'data/gov_samples',
     'data/new_sources', 'data/raw',
-    'hk_contacts',
+    'contacts_data',
 ]
 TRASH_C_GLOB = ['*.md']
 
-# ---------- 构建清单 ----------
+# ---------- xxxx ----------
 raw = []
-for label, items in (('A纯垃圾', TRASH_A), ('B明确备份', TRASH_B), ('C灰色地带', TRASH_C)):
+for label, items in (('Axxx', TRASH_A), ('Bxxxx', TRASH_B), ('Cxxxx', TRASH_C)):
     for it in items:
         if it:
             raw.append((label, it))
-for label, pats in (('A纯垃圾', TRASH_A_GLOB), ('C灰色地带', TRASH_C_GLOB)):
+for label, pats in (('Axxx', TRASH_A_GLOB), ('Cxxxx', TRASH_C_GLOB)):
     for pat in pats:
         for p in sorted(ROOT.glob(pat)):
             raw.append((label, p.relative_to(ROOT).as_posix()))
@@ -118,7 +118,7 @@ for label, rel in raw:
     if not p.exists():
         continue
     relposix = p.relative_to(ROOT).as_posix() if p != ROOT else ''
-    # 死保判断
+#
     blocked = (relposix in KEEP_EXPLICIT or p.suffix in KEEP_SUFFIX or p.name.startswith('.'))
     if blocked:
         keep_blocked.append((label, relposix))
@@ -134,19 +134,19 @@ def dsize(p):
 
 total = sum(dsize(ROOT / rel) for _, rel in delete)
 print('=' * 64)
-print('清理清单 (用户确认: 纯垃圾+明确备份+灰色地带; 命脉死保)')
+print('xxxx (xxxx: xxx+xxxx+xxxx; xxxx)')
 print('=' * 64)
-for label in ('A纯垃圾', 'B明确备份', 'C灰色地带'):
+for label in ('Axxx', 'Bxxxx', 'Cxxxx'):
     group = [(l, r) for l, r in delete if l == label]
-    print(f'\n--- {label}: {len(group)} 项, {dsize(ROOT/group[0][1]) if False else sum(dsize(ROOT/r) for _, r in group)/1024/1024:.1f} MB ---')
+    print(f'\n--- {label}: {len(group)} x, {dsize(ROOT/group[0][1]) if False else sum(dsize(ROOT/r) for _, r in group)/1024/1024:.1f} MB ---')
     for _, r in group:
         print('  ', r)
-print(f'\n死保拦截(未删): {len(keep_blocked)} 项')
+print(f'\nxxxx(xx): {len(keep_blocked)} x')
 for label, r in keep_blocked[:20]:
     print(f'   [{label}] {r}')
-print(f'\n合计删除 {len(delete)} 项 / {total/1024/1024:.1f} MB')
+print(f'\nxxxx {len(delete)} x / {total/1024/1024:.1f} MB')
 
-# ---------- 执行: 走回收站 ----------
+# ---------- xx: xxxx ----------
 if APPLY:
     class SHFILEOPSTRUCTW(ctypes.Structure):
         _fields_ = [
@@ -161,7 +161,7 @@ if APPLY:
     FOF_SILENT = 0x4
     FOF_NOERRORUI = 0x400
     ok = fail = 0
-    # 分批(每批<=40项), 避免命令行超长
+#
     for i in range(0, len(delete), 40):
         batch = [str(ROOT / r) for _, r in delete[i:i + 40]]
         op = SHFILEOPSTRUCTW()
@@ -176,8 +176,8 @@ if APPLY:
                 ok += 1
             else:
                 fail += 1
-                print('  [未删]', path)
-        print(f'  批次 {i//40+1}: SHFileOperation={res}, 已移走 {ok-len(batch)+sum(1 for p in batch if not os.path.exists(p))}/{len(batch)}')
-    print(f'\n完成: 成功 {ok}/{len(delete)}, 失败 {fail}')
+                print('  [xx]', path)
+        print(f'  xx {i//40+1}: SHFileOperation={res}, xxx {ok-len(batch)+sum(1 for p in batch if not os.path.exists(p))}/{len(batch)}')
+    print(f'\nxx: xx {ok}/{len(delete)}, xx {fail}')
 else:
-    print('\n[DRY-RUN] 未删除。确认无误后加 --apply 执行(走回收站, 可恢复)。')
+    print('\n[DRY-RUN] xxx。xxxxxx --apply xx(xxxx, xxx)。')

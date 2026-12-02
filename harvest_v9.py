@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第九批: 补全之前分页没抓完的高产站 - hkwatch钟表(pageNum到40) / hkdea工程装饰(type) / hkcbmia。
-输出 data/harvest_v9_records.json
+"""xxx: xxxxxxxxxxxxx - hkwatchxx(pageNumx40) / hkdeaxxxx(type) / hkcbmia。
+xx data/harvest_v9_records.json
 """
 import requests, re, json, os, time, warnings, html as htmlmod
 warnings.filterwarnings('ignore')
@@ -45,22 +45,22 @@ def mk(name, phone, src, url, cat):
             'address': '', 'email': '', 'source': src, 'source_url': url, 'category': cat}
 
 
-# ============ hkwatch 钟表业总会: 公司名块 + Tel ============
+#
 def hkwatch():
-    src, cat = '香港钟表业总会', '钟表制造'
+    src, cat = 'the regionxxxxx', 'xxmfg'
     out = []
     def page(n):
         u = f'https://www.hkwatch.org/member.php?pageNum={n}'
         t = get(u)
         soup = BeautifulSoup(t, 'lxml')
         res = []
-        # 结构: 公司名(大写行) ... Contact Person: ... Tel: xxxx
+#
         text = soup.get_text('\n', strip=True)
-        # 按公司块切: 公司名通常是含 LTD/有限公司/實業 的行
+#
         lines = [l.strip() for l in text.split('\n') if l.strip()]
         cur_name = ''
         for i, l in enumerate(lines):
-            if re.search(r'\b(LTD|LIMITED|CO\.|COMPANY|MANUFACT|INDUST|實業|有限公司|鐘錶|錶廠|公司)\b', l, re.I) and not re.search(r'Tel|Fax|Email|Address|Contact', l, re.I):
+            if re.search(r'\b(LTD|LIMITED|CO\.|COMPANY|MANUFACT|INDUST|xx|ltdcompany|xx|xx|company)\b', l, re.I) and not re.search(r'Tel|Fax|Email|Address|Contact', l, re.I):
                 cur_name = l
             if re.search(r'^Tel[:：\s]', l, re.I) or re.match(r'^\(?852\)?[\s\-]*\d', l):
                 ps = phones(l)
@@ -78,9 +78,9 @@ def hkwatch():
     return out
 
 
-# ============ hkdea 工程装饰 type 枚举 ============
+#
 def hkdea():
-    src, cat = '香港工程装饰商会', '装修工程'
+    src, cat = 'the regionxxxxchamber', 'xxxx'
     out = []
     def page(n):
         u = f'https://www.hkdea.com/tc/membership-directory.php?type={n}'
@@ -95,7 +95,7 @@ def hkdea():
                 continue
             nm = ''
             for c in cells:
-                if re.search(r'有限公司|公司|engineer|ltd|limited|工程|企業', c, re.I) and not phones(c):
+                if re.search(r'ltdcompany|company|engineer|ltd|limited|xx|enterprise', c, re.I) and not phones(c):
                     nm = c
                     break
             if nm:
@@ -117,7 +117,7 @@ if __name__ == '__main__':
     for fn in [hkwatch, hkdea]:
         try:
             rs = fn()
-            print(f'{fn.__name__}: {len(rs)} 条')
+            print(f'{fn.__name__}: {len(rs)} x')
             allr.extend(rs)
         except Exception as e:
             print(f'{fn.__name__} ERR: {e}')

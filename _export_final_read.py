@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""最终人工复核：从写盘后的当前交付件导出逐条清单（unicode 名解码），按行号顺序。"""
+"""xxxxxx：xxxxxxxxxxxxxxxx（unicode xxx），xxxxx。"""
 import csv, os, re
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(BASE, '..'))
@@ -11,11 +11,11 @@ def dec(s):
 
 p = os.path.join(OUT, '_readall_final.txt')
 with open(p, 'w', encoding='utf-8') as f:
-    f.write('行号|类别|公司名|来源\n')
+    f.write('xx|xx|companyx|xsource\n')
     for i, r in enumerate(rows, 1):
         f.write('%d|%s|%s|%s\n' % (
             i,
-            r.get('類別', ''),
-            dec(r.get('公司名稱', '')),
-            (r.get('數據源') or '').replace(' HK ', '').replace('开放POI', '')))
-print('导出 %d 行 -> %s' % (len(rows), p))
+            r.get('xx', ''),
+            dec(r.get('companyxx', '')),
+            (r.get('datasource') or '').replace(' RG ', '').replace('xxPOI', '')))
+print('xx %d x -> %s' % (len(rows), p))

@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-harvest_osm.py — OpenStreetMap Overpass 采集香港带联系方式的 POI（源 2）
+harvest_osm.py — OpenStreetMap Overpass xxthe regionxcontactx POI（source 2）
 
-特点:
-  - 直连零反爬, 免费开放数据接口
-  - HK bbox 切成网格逐格查询, state 断点续采
-  - 每晚重扫全部网格也能吃到新增/更新的 POI (增长式)
-  - 多端点自动切换 + 重试退避 + 限速
-  - 只留 name + (电话或邮箱) 的条目, 品牌连锁黑名单(HR 禁项)在源头剔除
+xx:
+  - xxxxx, xxxxdataxx
+  - RG bbox xxxxxxxx, state xxxx
+  - xxxxxxxxxxxxxx/xxx POI (xxx)
+  - xxxxxxx + xxxx + xx
+  - xx name + (phonexemail) xxx, xxxxxxx(QA xx)xsourcexxx
 
-用法:
-  python harvest_osm.py                    # 全网格扫描(断点续采)
-  python harvest_osm.py --max-cells 10     # 本次最多扫 10 格(测试/限流)
-  python harvest_osm.py --refresh          # 忽略断点, 全部重扫
-  python harvest_osm.py --workers 1        # 串行(默认就是串行, 遵守 Overpass 限速)
+xx:
+  python harvest_osm.py                    # xxxxx(xxxx)
+  python harvest_osm.py --max-cells 10     # xxxxx 10 x(xx/xx)
+  python harvest_osm.py --refresh          # xxxx, xxxx
+  python harvest_osm.py --workers 1        # xx(xxxxxx, xx Overpass xx)
 
-输出: data/osm_records.jsonl  每行: {key, name, phone, email, lat, lon, osm_cat}
-退出码: 0=成功 | 1=内部异常
+xx: data/osm_records.jsonl  xx: {key, name, phone, email, lat, lon, osm_cat}
+xxx: 0=xx | 1=xxxx
 """
 import argparse
 import datetime
@@ -32,45 +32,45 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
 JSONL = os.path.join(DATA, 'osm_records.jsonl')
 STATE = os.path.join(DATA, 'state_osm.json')
-UA = 'hk-contact-research/1.0 (contact list building; one-off daily)'
+UA = 'rg-contact-research/1.0 (contact list building; one-off daily)'
 ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
 ]
-# HK 全域 bbox
+#
 BBOX = (22.15, 113.82, 22.56, 114.44)
-CELL = 0.055           # 网格步长(度), 约 6km
-CELL_SLEEP = 3.0       # 每格查询间隔(限速礼貌)
+CELL = 0.055           # xxxx(x), x 6km
+CELL_SLEEP = 3.0       # xxxxxx(xxxx)
 RETRY = 4
 TIMEOUT = 150
 
-# 品牌连锁黑名单(HR 禁项: 连锁店; OSM shop 标签里大量连锁)
+#
 CHAIN_BRANDS = re.compile(
-    r'(?i)(7-Eleven|Seven[- ]?Eleven|Circle ?K|OK便利店|McDonald|麥當勞|麦当劳|'
-    r'KFC|肯德基|Pizza ?Hut|必勝客|必胜客|Starbucks|星巴克|Subway|賽百味|'
-    r'Wellcome|惠康|Parkn|百佳|PNSM|Market Place|fusion|惠康超級|U ?Select|'
-    r'Costa|Pacific ?Coffee|Arome|Delifrance|Fairwood|大快活|Café ?de ?Coral|'
-    r'大家樂|大家乐|Maxim|美心|KFC|Burger ?King|漢堡王|DHL|FedEx|UPS|順豐|'
-    r'HSBC|匯豐|汇丰|Hang ?Seng|恒生|Bank ?of ?China|中國銀行|中国银行|'
-    r'渣打|Standard ?Chartered|Citi|花旗|Hang ?Seng|東亞銀行|东亚银行|'
-    r'Wing ?Lung|永隆|永隆銀行|Dah ?Sing|大新|CMB|ICBC|工商銀行|工商银行|'
-    r'7-?11|Kam ?Kee|龍堡|Bombay ?Poké|Triple ?O|Oliver.?s ?Super ?Sandwich)')
+    r'(?i)(7-Eleven|Seven[- ]?Eleven|Circle ?K|OKxxx|McDonald|xxx|xxx|'
+    r'KFC|xxx|Pizza ?Hut|xxx|xxx|Starbucks|xxx|Subway|xxx|'
+    r'Wellcome|xx|Parkn|xx|PNSM|Market Place|fusion|xxxx|U ?Select|'
+    r'Costa|Pacific ?Coffee|Arome|Delifrance|Fairwood|xxx|Café ?de ?Coral|'
+    r'xxx|xxx|Maxim|xx|KFC|Burger ?King|xxx|DHL|FedEx|UPS|xx|'
+    r'HSBC|xx|xx|Hang ?Seng|xx|Bank ?of ?China|xxbank|xxbank|'
+    r'xx|Standard ?Chartered|Citi|xx|Hang ?Seng|xxbank|xxbank|'
+    r'Wing ?Lung|xx|xxbank|Dah ?Sing|xx|CMB|ICBC|xxbank|xxbank|'
+    r'7-?11|Kam ?Kee|xx|Bombay ?Poké|Triple ?O|Oliver.?s ?Super ?Sandwich)')
 
-# OSM 标签 -> 类别
+#
 CAT_MAP = [
-    (re.compile(r'construction|engineer|electrical|plumb|renovat|contractor|builder', re.I), '建筑工程'),
-    (re.compile(r'repair|craft|car_repair|metal|wood|handicraft|joiner|painter', re.I), '制造维修'),
-    (re.compile(r'wholesale|trade|trade|export|import', re.I), '贸易'),
-    (re.compile(r'freight|logistics|courier|forward|moving|transport|shipping', re.I), '物流运输'),
-    (re.compile(r'print|packag', re.I), '印刷包装'),
-    (re.compile(r'electronics|electric|hvac|machin|hardware|doityourself|diy', re.I), '电子机电'),
-    (re.compile(r'food|grocery|bakery|butcher|greengrocer|seafood|restaurant|fast_food', re.I), '餐饮食品'),
-    (re.compile(r'clothes|garment|textile|fashion|tailor|fabric', re.I), '服装纺织'),
-    (re.compile(r'jewelry|jewellery|gold', re.I), '珠宝首饰'),
-    (re.compile(r'account|audit|consult|lawyer|marketing|design|advertis|it\b|software|computer', re.I), '专业服务'),
-    (re.compile(r'bank|atm|finance|insur|money', re.I), '金融'),
-    (re.compile(r'doctor|clinic|dentist|pharmacy|medical|veterinary|optician|hospital', re.I), '医疗'),
-    (re.compile(r'beauty|hair|spa|nail|massage', re.I), '美容美发'),
+    (re.compile(r'construction|engineer|electrical|plumb|renovat|contractor|builder', re.I), 'xxxx'),
+    (re.compile(r'repair|craft|car_repair|metal|wood|handicraft|joiner|painter', re.I), 'mfgxx'),
+    (re.compile(r'wholesale|trade|trade|export|import', re.I), 'xx'),
+    (re.compile(r'freight|logistics|courier|forward|moving|transport|shipping', re.I), 'xxxx'),
+    (re.compile(r'print|packag', re.I), 'xxxx'),
+    (re.compile(r'electronics|electric|hvac|machin|hardware|doityourself|diy', re.I), 'xxxx'),
+    (re.compile(r'food|grocery|bakery|butcher|greengrocer|seafood|restaurant|fast_food', re.I), 'xxxx'),
+    (re.compile(r'clothes|garment|textile|fashion|tailor|fabric', re.I), 'xxxx'),
+    (re.compile(r'jewelry|jewellery|gold', re.I), 'xxxx'),
+    (re.compile(r'account|audit|consult|lawyer|marketing|design|advertis|it\b|software|computer', re.I), 'xxxx'),
+    (re.compile(r'bank|atm|finance|insur|money', re.I), 'finance'),
+    (re.compile(r'doctor|clinic|dentist|pharmacy|medical|veterinary|optician|hospital', re.I), 'medical'),
+    (re.compile(r'beauty|hair|spa|nail|massage', re.I), 'xxxx'),
 ]
 
 
@@ -119,11 +119,11 @@ def query_cell(south, west, north, east):
         except Exception as e:
             last_err = e
             ename = type(e).__name__
-            # 429/限流类错误等更久
+#
             wait = 60 * (attempt + 1) if '429' in str(getattr(e, 'headers', '') or '') or 'Too Many' in str(e) or ename == 'HTTPError' else 15 * (attempt + 1)
-            print(f'  [重试 {attempt + 1}/{RETRY}] {ep.split("/")[2]} 失败: {ename}, {wait}s 后换端点', flush=True)
+            print(f'  [xx {attempt + 1}/{RETRY}] {ep.split("/")[2]} xx: {ename}, {wait}s xxxx', flush=True)
             time.sleep(wait)
-    print(f'  [放弃] 本格查询失败: {type(last_err).__name__}: {str(last_err)[:80]}', flush=True)
+    print(f'  [xx] xxxxxx: {type(last_err).__name__}: {str(last_err)[:80]}', flush=True)
     return None
 
 
@@ -131,7 +131,7 @@ def pick_phone(tags):
     raw = (tags.get('phone') or tags.get('contact:phone') or '').strip()
     if not raw:
         return ''
-    # 多号码按分隔符拆, 取第一个合法 HK 号
+#
     for part in re.split(r'[,;/、]', raw):
         d = re.sub(r'\D', '', part)
         if len(d) == 8 and d[0] in '23569':
@@ -155,13 +155,13 @@ def map_cat(tags):
     for pat, c in CAT_MAP:
         if pat.search(blob):
             return c
-    return '商贸服务'
+    return 'xxxx'
 
 
 def main():
-    ap = argparse.ArgumentParser(description='OSM Overpass 香港 POI 采集')
-    ap.add_argument('--max-cells', type=int, default=0, help='本次最多扫多少格, 0=全部')
-    ap.add_argument('--refresh', action='store_true', help='忽略断点全量重扫')
+    ap = argparse.ArgumentParser(description='OSM Overpass the region POI xx')
+    ap.add_argument('--max-cells', type=int, default=0, help='xxxxxxxx, 0=xx')
+    ap.add_argument('--refresh', action='store_true', help='xxxxxxxx')
     args = ap.parse_args()
 
     os.makedirs(DATA, exist_ok=True)
@@ -174,7 +174,7 @@ def main():
     todo = [c for c in all_cells if f'{c[0]}_{c[1]}' not in done]
     if args.max_cells:
         todo = todo[:args.max_cells]
-    print(f'[网格] 共 {len(all_cells)} 格 | 断点已完成 {len(all_cells) - len([c for c in all_cells if f"{c[0]}_{c[1]}" not in done])} | 本次扫描 {len(todo)}')
+    print(f'[xx] x {len(all_cells)} x | xxxxx {len(all_cells) - len([c for c in all_cells if f"{c[0]}_{c[1]}" not in done])} | xxxx {len(todo)}')
 
     n_new = 0
     fh = open(JSONL, 'a', encoding='utf-8')
@@ -184,7 +184,7 @@ def main():
             key = f'{s}_{w}'
             els = query_cell(s, w, n, e)
             if els is None:
-                continue   # 失败不记 done, 下次重试
+                continue   # xxxx done, xxxx
             added = 0
             for el in els:
                 tags = el.get('tags') or {}
@@ -209,12 +209,12 @@ def main():
             done[key] = datetime.date.today().isoformat()
             if (i + 1) % 5 == 0 or i == len(todo) - 1:
                 save_state(st)
-                print(f'[{i + 1}/{len(todo)}] 格完成 | 本次新增 {n_new} 条', flush=True)
+                print(f'[{i + 1}/{len(todo)}] xxx | xxxx {n_new} x', flush=True)
             time.sleep(CELL_SLEEP)
     finally:
         fh.close()
         save_state(st)
-    print(f'[完成] 新增记录 {n_new} 条 -> {JSONL}')
+    print(f'[xx] xxxx {n_new} x -> {JSONL}')
     return 0
 
 

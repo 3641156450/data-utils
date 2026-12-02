@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-r"""最后一次全量复核：品牌诊断的误伤白名单（人工逐条核对）。
+r"""xxxxxxxx：xxxxxxxxxx（xxxxxx）。
 
-这 10 条被关键词误命中，人工判定为清白，保留不剔：
-  - taikoo / tai koo shing 是香港地名（太古、太古城），不是品牌
-  - pretec（工程公司）、pretty（美容公司）含 pret 子串
-  - watches 规范化后含 swatch 子串（Ken's Watches / King'S Watch Co）
-  - 三星台菜食堂：店名含「三星」，非 Samsung 电子
-  - Korean Beauty 美甲店：korean beauty 是描述语，非品牌
-  - Beauty Clinique：clinique 法语意为美容院，非倩碧品牌
+x 10 xxxxxxxx，xxxxxxx，xxxx：
+  - taikoo / tai koo shing xthe regionxx（xx、xxx），xxxx
+  - pretec（xxcompany）、pretty（xxcompany）x pret xx
+  - watches xxxxx swatch xx（Ken's Watches / King'S Watch Co）
+  - xxxxxx：xxx「xx」，x Samsung xx
+  - Korean Beauty xxx：korean beauty xxxx，xxx
+  - Beauty Clinique：clinique xxxxxxx，xxxxx
 """
 from _human2_bad_names import norm
 
@@ -17,9 +17,9 @@ KEEP = [
     'Coucou Reserve (Tai Koo Shing)',
     'Trois Engineering Pretec Hongkong Limited',
     "Ken's Watches",
-    '三星台菜食堂',
+    'xxxxxx',
     'Love Pretty Beauty Company',
-    'Korean Beauty《大埔大日子分店》美甲及植睫毛專門店',
+    'Korean Beauty《xxxxxxx》xxxxxxxxx',
     'A & V Beauty Clinique',
     "King'S Watch Co",
 ]

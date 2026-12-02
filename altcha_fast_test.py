@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ALTCHA 多进程快速求解 + cookie 跨会话复用测试"""
+"""ALTCHA xxxxxxx + cookie xxxxxxx"""
 import base64, hashlib, json, multiprocessing as mp, struct, time, warnings
 from urllib.parse import quote
 warnings.filterwarnings('ignore')
@@ -51,7 +51,7 @@ def build_payload(ch, counter):
 if __name__ == '__main__':
     procs = max(1, (mp.cpu_count() or 8) - 1)
     print('cores:', mp.cpu_count(), 'procs:', procs, flush=True)
-    urls = [l.strip() for l in open('data/hotfrog_urls_1.txt', encoding='utf-8')]
+    urls = [l.strip() for l in open('data/siteA_urls_1.txt', encoding='utf-8')]
     sA = creq.Session(impersonate='chrome')
     r = sA.get(urls[40300], timeout=30, verify=False, proxies=PX)
     t0 = time.time()

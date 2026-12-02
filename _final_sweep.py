@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-r"""终局过筛：六轮所有尺子 + 所有历史被剔名 合并扫描当前交付件。
-一次性列出全部残留，不再分轮。"""
+r"""xxxfilter：xxxxxx + xxxxxxx xxxxxxxxx。
+xxxxxxxxx，xxxx。"""
 import csv
 import os
 import sys
@@ -42,7 +42,7 @@ def load_all_removed():
             continue
         with open(p, encoding='utf-8-sig', newline='') as f:
             for r in csv.DictReader(f):
-                v = r.get('公司名称') or r.get('公司名稱') or ''
+                v = r.get('companyxx') or r.get('companyxx') or ''
                 if v:
                     names.add(norm(v))
     return names
@@ -50,55 +50,55 @@ def load_all_removed():
 
 def main():
     ok, issues = boss_rules.audit()
-    print('规则自检', '全绿' if ok else issues)
+    print('xxxx', 'xx' if ok else issues)
     rows = list(csv.DictReader(open(os.path.join(OUT, '20261202_10000.csv'), encoding='utf-8-sig')))
-    print('当前交付件 %d 条' % len(rows))
+    print('xxxxx %d x' % len(rows))
     removed = load_all_removed()
-    print('历史被剔名汇总 %d 个' % len(removed))
+    print('xxxxxxx %d x' % len(removed))
     sup = build_suppression()
     cp, cn, bad = set(), set(), Counter()
     hits = []
     for i, r in enumerate(rows, 1):
-        nm = r.get('公司名稱', '')
+        nm = r.get('companyxx', '')
         n = norm(nm)
         why = None
         if bad_reason(nm):
-            why = '第二轮残留'
+            why = 'xxxxx'
         elif v3_residual(nm):
-            why = '第三轮残留'
+            why = 'xxxxx'
         elif is_added_bad(nm):
-            why = '补入复核残留'
+            why = 'xxxxxx'
         elif v4_hit(nm):
-            why = '第四轮残留'
+            why = 'xxxxx'
         elif v5_hit(nm):
-            why = '第五轮残留'
+            why = 'xxxxx'
         elif v6_hit(nm):
-            why = '第六轮残留'
+            why = 'xxxxx'
         elif n in removed:
-            why = '历史被剔名回流'
-        elif sensitive_hit(nm, r.get('類別', '')):
-            why = '敏感口径'
+            why = 'xxxxxxx'
+        elif sensitive_hit(nm, r.get('xx', '')):
+            why = 'xxxx'
         elif '\\u' in nm:
-            why = 'unicode残留'
+            why = 'unicodexx'
         else:
             h = classify(r, cp, cn, sup)
             if h:
-                why = '硬规则:' + h[0]
+                why = 'xxx:' + h[0]
         if why:
             bad[why] += 1
-            hits.append((i, n, r.get('電話', ''), why, r.get('來源鏈接', '')))
+            hits.append((i, n, r.get('phone', ''), why, r.get('xsourcexx', '')))
         else:
-            cp.add(phone8(r.get('電話', '')))
+            cp.add(phone8(r.get('phone', '')))
             k = company_key(nm)
             if k and len(k) >= 3:
                 cn.add(k)
-    print('终局残留 %d %s' % (len(hits), dict(bad)))
+    print('xxxx %d %s' % (len(hits), dict(bad)))
     for x in hits[:200]:
         print('%d|%s|%s|%s' % (x[0], x[1], x[2], x[3]))
     out = os.path.join(OUT, '_final_sweep_hits.csv')
     with open(out, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['行号', '公司名', '電話', '残留原因', '來源鏈接'])
+        w.writerow(['xx', 'companyx', 'phone', 'xxxx', 'xsourcexx'])
         w.writerows(hits)
     print('->', out)
 

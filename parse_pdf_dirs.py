@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""解析行业公会PDF名录(HKSFC螺丝/HKETA电器),提取公司名+香港固话。
-输出: data/pdf_assoc_records.json
+"""xxxxxxPDFxx(HKSFCxx/HKETAxx),xxcompanyx+the regionxx。
+xx: data/pdf_assoc_records.json
 """
 import re, os, json, io
 from pypdf import PdfReader
@@ -21,22 +21,22 @@ def norm_phone(s):
 def clean(s):
     return re.sub(r'\s+', ' ', str(s or '')).strip()
 
-# HKSFC 螺丝业协会: "COMPANY NAME Address: xxx Tel (Hong Kong):(852)xxxx Email: xxx"
+#
 def parse_hksfc():
     txt = ''
     r = PdfReader(os.path.join(D, 'hksfc.pdf'))
     for pg in r.pages:
         txt += pg.extract_text() or ''
-    # 按 Tel (Hong Kong) 切块, 公司名在块首(大写英文)
-    blocks = re.split(r'(?=Tel\s*\(Hong Kong\))', txt)
-    src = '香港螺丝业协会'
+#
+    blocks = re.split(r'(?=Tel\s*\(Region\))', txt)
+    src = 'the regionxxxassociation'
     url = 'https://www.hksfc-tsf.com/Data/hksfc-tsf/upload/file/20251030/HKSFC%20Industry%20directory_v3.pdf'
     out = []
     for b in blocks:
-        phone = norm_phone(re.search(r'Tel\s*\(Hong Kong\)[:：]?\s*([^\n]*)', b).group(1)) if re.search(r'Tel\s*\(Hong Kong\)', b) else ''
+        phone = norm_phone(re.search(r'Tel\s*\(Region\)[:：]?\s*([^\n]*)', b).group(1)) if re.search(r'Tel\s*\(Region\)', b) else ''
         if not phone:
             continue
-        # 公司名: 块开头到 Address: 之前, 取大写英文行
+#
         head = b.split('Address:')[0]
         m = re.search(r'([A-Z][A-Z0-9&.,()\-\' ]{5,70}?(?:LTD|LIMITED|CO\.|COMPANY|MANUFACTORY|FACTORY|INDUSTRIES|CORP))', head)
         if not m:
@@ -46,20 +46,20 @@ def parse_hksfc():
         email = em.group(1) if em else ''
         if name and len(name) >= 5:
             out.append({'company_en': name, 'company_zh': '', 'phone': phone, 'name': name,
-                        'address': '', 'email': email, 'source': src, 'source_url': url, 'category': '五金螺丝制造'})
+                        'address': '', 'email': email, 'source': src, 'source_url': url, 'category': 'xxxxmfg'})
     return out
 
-# HKETA 电器商会: 中文名 英文名 ... Tel: xxxx
+#
 def parse_hketa():
     txt = ''
     r = PdfReader(os.path.join(D, 'hketa.pdf'))
     for pg in r.pages:
         txt += pg.extract_text() or ''
-    src = '香港电器商会'
-    url = 'http://www.hketa.hk/memberlist/2019/06_memeber2.pdf'
+    src = 'the regionxxchamber'
+    url = 'http://www.hketa.rg/memberlist/2019/06_memeber2.pdf'
     out = []
-    # 模式: 中文公司名 英文公司名 联络人 地址 Tel: xxxx Fax: xxxx
-    # 按 Tel: 切
+#
+#
     parts = re.split(r'Tel\s*[:：]', txt)
     for i in range(1, len(parts)):
         seg = parts[i]
@@ -67,11 +67,11 @@ def parse_hketa():
         if not phone:
             continue
         prev = parts[i-1][-300:]
-        # 公司名通常在prev末尾: 中文名 + 英文名
+#
         lines = [clean(x) for x in prev.split('\n') if clean(x)]
         en, zh = '', ''
         for ln in reversed(lines[-6:]):
-            if re.search(r'[A-Za-z]{3}', ln) and re.search(r'(LTD|LIMITED|CO\.|COMPANY|電器|electric|ENG|MADE|TRADING|廠|公司)', ln, re.I):
+            if re.search(r'[A-Za-z]{3}', ln) and re.search(r'(LTD|LIMITED|CO\.|COMPANY|xx|electric|ENG|MADE|TRADING|x|company)', ln, re.I):
                 m = re.search(r'^([\u4e00-\u9fff][^\x00-\x7f]{2,40})\s+([A-Z][A-Za-z0-9&.,()\-\' ].+)$', ln)
                 if m:
                     zh, en = m.group(1), m.group(2)
@@ -83,7 +83,7 @@ def parse_hketa():
         name = (en + ' ' + zh).strip() if en and zh else (en or zh)
         if name and len(name) >= 4:
             out.append({'company_en': en, 'company_zh': zh, 'phone': phone, 'name': name,
-                        'address': '', 'email': '', 'source': src, 'source_url': url, 'category': '电器制造'})
+                        'address': '', 'email': '', 'source': src, 'source_url': url, 'category': 'xxmfg'})
     return out
 
 try:
@@ -99,7 +99,7 @@ try:
 except Exception as e:
     print('hketa ERR', e)
 
-# 去重
+#
 seen = set(); uniq = []
 for r in recs:
     if r['phone'] not in seen:

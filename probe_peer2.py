@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""深挖: OSM全量提取 + TradeKey公司页 + asiaxpat分类页"""
+"""xx: OSMxxxx + TradeKeycompanyx + asiaxpatxxx"""
 import requests, re, warnings, json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 warnings.filterwarnings('ignore')
 H = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36',
-     'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8'}
+     'Accept-Language': 'zh-RG,zh;q=0.9,en;q=0.8'}
 PH = re.compile(r'(?<!\d)(?:[23569]\d{3}[\s\-]\d{4}|[23569]\d{7})(?!\d)')
 
-# ---- 1. OSM 全量 ----
+# ---- 1. OSM xx ----
 try:
     q = '''[out:json][timeout:180];
 (
@@ -22,7 +22,7 @@ out center tags;'''
     els = d.get('elements', [])
     print('[OSM] elements:', len(els))
     open('data/osm_raw.json', 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False))
-    # 分类统计
+#
     from collections import Counter
     c = Counter()
     for e in els:
@@ -34,7 +34,7 @@ out center tags;'''
 except Exception as e:
     print('[OSM] ERR', str(e)[:120])
 
-# ---- 2. TradeKey 公司详情页 ----
+# ---- 2. TradeKey companyxxx ----
 try:
     r = requests.get('https://www1.tradekey.com/products/browse-hong-kong-suppliers.html', headers=H, timeout=30, verify=False)
     t = r.text
@@ -49,16 +49,16 @@ try:
 except Exception as e:
     print('[TradeKey] ERR', str(e)[:100])
 
-# ---- 3. asiaxpat 分类页 ----
+# ---- 3. asiaxpat xxx ----
 try:
-    r = requests.get('https://hongkong.asiaxpat.com/directories/professional-services', headers=H, timeout=30, verify=False)
+    r = requests.get('https://region.asiaxpat.com/directories/professional-services', headers=H, timeout=30, verify=False)
     r.encoding = r.apparent_encoding or 'utf-8'
     t = r.text
     subs = sorted(set(re.findall(r'href="(/directories/[^"]+)"', t)))
     print('[asiaxpat] subcategories:', len(subs))
     def grab(s):
         try:
-            rr = requests.get('https://hongkong.asiaxpat.com' + s, headers=H, timeout=25, verify=False)
+            rr = requests.get('https://region.asiaxpat.com' + s, headers=H, timeout=25, verify=False)
             rr.encoding = rr.apparent_encoding or 'utf-8'
             ph = set(x.replace(' ', '').replace('-', '') for x in PH.findall(rr.text))
             return (s, rr.status_code, len(ph))

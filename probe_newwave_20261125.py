@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""新源探扫第一波(2026-11-25): 全部为 SOURCE_BAN_DOMAINS 之外的未采站点。
-逐站测: 可达性 / 页面大小 / HK 8位电话命中数 / 样例。
-用法: python probe_newwave_20261125.py [--proxy http://127.0.0.1:7890]
-输出: data/probe_newwave_20261125.json + 控制台表格
-退出码: 0=完成 | 1=全站失败
+"""xsourcexxxxx(2026-11-25): xxx SOURCE_BAN_DOMAINS xxxxxxx。
+xxx: xxx / xxxx / RG 8xphonexxx / xx。
+xx: python probe_newwave_20261125.py [--proxy http://127.0.0.1:7890]
+xx: data/probe_newwave_20261125.json + xxxxx
+xxx: 0=xx | 1=xxxx
 """
 import argparse
 import json
@@ -19,31 +19,31 @@ OUT = os.path.join(BASE, 'data', 'probe_newwave_20261125.json')
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0')
 
-# (名称, 首页, 深挖页[可选])  深挖页用于确认列表页是否带电话
+#
 CANDIDATES = [
-    ('infobel',        'https://www.infobel.com/en/hongkong', None),
-    ('angloinfo-biz',  'https://hongkong.angloinfo.com/biz', None),
-    ('88db',           'https://www.88db.com.hk/', None),
+    ('infobel',        'https://www.infobel.com/en/region', None),
+    ('angloinfo-biz',  'https://region.angloinfo.com/biz', None),
+    ('88db',           'https://www.88db.com.rg/', None),
     ('diytrade',       'https://www.diytrade.com/seller/Hong-Kong/', None),
     ('hkmads',         'https://www.hkmads.com/', None),
     ('globalsources',  'https://www.globalsources.com/manufacturers/Hong-Kong.html', None),
-    ('mic-hk',         'https://hkm.made-in-china.com/', None),
-    ('ec21-hk',        'https://www.ec21.com/global-marketplace/Hong-Kong/COMPANY.html', None),
+    ('mic-rg',         'https://hkm.made-in-china.com/', None),
+    ('ec21-rg',        'https://www.ec21.com/global-marketplace/Hong-Kong/COMPANY.html', None),
     ('b2bhint',        'https://www.b2bhint.com/en/search?q=Hong+Kong', None),
     ('b2bmap',         'https://b2bmap.com/hong-kong', None),
-    ('locanto',        'https://www.locanto.hk/', None),
-    ('adpost',         'https://www.adpost.com/hk/', None),
-    ('expatriates',    'https://www.expatriates.com/cls/hk/sales/', None),
-    ('yellowpages.hk', 'https://www.yellowpages.com.hk/', None),
-    ('findopen',       'https://www.findopen.hk/', None),
-    ('tupalo',         'https://www.tupalo.hk/', None),
-    ('businesslist',   'https://www.businesslist.com.hk/', None),
-    ('hotfrog-alt',    'https://www.hotfrog.hk/', None),
-    ('bizhk',          'https://www.bizhk.com.hk/', None),
+    ('locanto',        'https://www.locanto.rg/', None),
+    ('adpost',         'https://www.adpost.com/rg/', None),
+    ('expatriates',    'https://www.expatriates.com/cls/rg/sales/', None),
+    ('yellowpages.rg', 'https://www.yellowpages.com.rg/', None),
+    ('findopen',       'https://www.findopen.rg/', None),
+    ('tupalo',         'https://www.tupalo.rg/', None),
+    ('businesslist',   'https://www.businesslist.com.rg/', None),
+    ('siteA-alt',    'https://www.siteA.rg/', None),
+    ('bizhk',          'https://www.bizhk.com.rg/', None),
     ('hkgbusiness',    'https://www.hkgbusiness.com/', None),
     ('timesbd',        'https://www.timesbusinessdirectory.com/', None),
-    ('expressbd-hk',   'https://www.expressbusinessdirectory.com/Companies/Hong-Kong', None),
-    ('asiaxpat-pro',   'https://hongkong.asiaxpat.com/directories/professional-services', None),
+    ('expressbd-rg',   'https://www.expressbusinessdirectory.com/Companies/Hong-Kong', None),
+    ('asiaxpat-pro',   'https://region.asiaxpat.com/directories/professional-services', None),
     ('waimaowang',     'https://waimaowang.net/links/hong-kong-business-directory', None),
 ]
 
@@ -63,7 +63,7 @@ def fetch(url, proxy, timeout=25):
         handlers.append(urllib.request.ProxyHandler({}))
     opener = urllib.request.build_opener(*handlers, urllib.request.HTTPSHandler(context=CTX))
     req = urllib.request.Request(url, headers={
-        'User-Agent': UA, 'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8',
+        'User-Agent': UA, 'Accept-Language': 'zh-RG,zh;q=0.9,en;q=0.8',
         'Accept': 'text/html,application/xhtml+xml'})
     with opener.open(req, timeout=timeout) as r:
         return r.read().decode('utf-8', 'replace')
@@ -83,7 +83,7 @@ def probe_one(name, url, deep, proxy):
         res['samples'] = list(dict.fromkeys(tels))[:8]
         low = html.lower()
         if 'captcha' in low or 'cloudflare' in low and res['size'] < 8000:
-            res['note'] = '疑似挑战页'
+            res['note'] = 'xxxxx'
         if deep and res['phones'] < 3:
             try:
                 dhtml = fetch(deep, proxy)
@@ -99,7 +99,7 @@ def probe_one(name, url, deep, proxy):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--proxy', default='http://127.0.0.1:7890')
-    ap.add_argument('--only', default='', help='逗号分隔只测指定站')
+    ap.add_argument('--only', default='', help='xxxxxxxxx')
     args = ap.parse_args()
 
     todo = CANDIDATES
@@ -111,15 +111,15 @@ def main():
     for name, url, deep in todo:
         r = probe_one(name, url, deep, args.proxy)
         out.append(r)
-        flag = '★矿' if r['phones'] >= 20 else ('△有货' if r['phones'] >= 3 else '×')
+        flag = '★x' if r['phones'] >= 20 else ('△xx' if r['phones'] >= 3 else '×')
         print(f"[{flag}] {name:<15} status={r['status']} size={r['size']} "
               f"tel={r['phones']} mail={r['emails']} {r['note']}", flush=True)
         if r['samples']:
-            print(f"      样例: {r['samples'][:5]}", flush=True)
+            print(f"      xx: {r['samples'][:5]}", flush=True)
 
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
-    print(f'[存档] {OUT}')
+    print(f'[xx] {OUT}')
     ok = sum(1 for r in out if r['status'] == 'ok')
     return 0 if ok else 1
 

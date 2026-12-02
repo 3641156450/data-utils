@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第十批: 表厂商会hkwma / 玩具厂商会tmhk / hong-clothing会员页。
-输出 data/harvest_v10_records.json
+"""xxx: xxchamberhkwma / xxxchambertmhk / hong-clothingxxx。
+xx data/harvest_v10_records.json
 """
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,10 +11,10 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, 'data', 'harvest_v10_records.json')
 
 SOURCES = [
-    ('香港表厂商会', 'https://www.hkwma.org/4', '钟表制造', 'blocks'),
-    ('香港表厂商会', 'https://www.hkwma.org/', '钟表制造', 'blocks'),
-    ('香港玩具厂商会', 'https://www.tmhk.net/', '玩具制造', 'blocks'),
-    ('香港玩具厂商会', 'https://www.tmhk.net/gc1-p/%E6%9C%83%E9%95%B7', '玩具制造', 'blocks'),
+    ('the regionxxchamber', 'https://www.hkwma.org/4', 'xxmfg', 'blocks'),
+    ('the regionxxchamber', 'https://www.hkwma.org/', 'xxmfg', 'blocks'),
+    ('the regionxxxchamber', 'https://www.tmhk.net/', 'xxmfg', 'blocks'),
+    ('the regionxxxchamber', 'https://www.tmhk.net/gc1-p/%E6%9C%83%E9%95%B7', 'xxmfg', 'blocks'),
 ]
 
 if __name__ == '__main__':

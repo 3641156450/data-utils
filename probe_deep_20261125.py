@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""深挖 expressbusinessdirectory + asiaxpat 结构: 分类/公司页/联系方式完整性。
-用法: python probe_deep_20261125.py [--proxy ...]
-输出: 控制台 + data/probe_deep_20261125.json
+"""xx expressbusinessdirectory + asiaxpat xx: xx/companyx/contactxxx。
+xx: python probe_deep_20261125.py [--proxy ...]
+xx: xxx + data/probe_deep_20261125.json
 """
 import argparse
 import json
@@ -40,24 +40,24 @@ def main():
     args = ap.parse_args()
     res = {}
 
-    # ---- ExpressBusinessDirectory: 抓 HK 总览页的分类结构 ----
+    # ---- ExpressBusinessDirectory: x RG xxxxxxxx ----
     html = fetch('https://www.expressbusinessdirectory.com/Companies/Hong-Kong', args.proxy)
     cats = sorted(set(re.findall(r'href="(/(?:[A-Za-z0-9-]+/)+Hong-Kong)"', html)))
     res['ebd_categories_on_overview'] = len(cats)
     res['ebd_cat_samples'] = cats[:15]
-    # 总览页上的公司条目链接
+#
     cos = sorted(set(re.findall(r'href="(/[^"]+/Hong-Kong/\d+)"', html)))
     res['ebd_companies_on_overview'] = len(cos)
     res['ebd_company_samples'] = cos[:10]
     if cos:
-        # 深挖一个公司详情页: 电话/邮箱完整性
+#
         d = fetch('https://www.expressbusinessdirectory.com' + cos[0], args.proxy)
         res['ebd_detail_size'] = len(d)
         res['ebd_detail_tels'] = list(dict.fromkeys(TEL_RE.findall(d)))[:6]
         res['ebd_detail_emails'] = list(dict.fromkeys(
             e.lower() for e in EMAIL_RE.findall(d)))[:6]
     if cats:
-        # 深挖一个分类页: 公司数/分页结构
+#
         c = fetch('https://www.expressbusinessdirectory.com' + cats[0], args.proxy)
         res['ebd_catpage_size'] = len(c)
         res['ebd_catpage_companies'] = len(set(
@@ -67,17 +67,17 @@ def main():
         res['ebd_catpage_pager'] = pages
         res['ebd_catpage_tels'] = len(TEL_RE.findall(c))
 
-    # ---- AsiaXpat: professional-services 分类结构 (分段 try, 带 Referer) ----
+    # ---- AsiaXpat: professional-services xxxx (xx try, x Referer) ----
     try:
-        h2 = fetch('https://hongkong.asiaxpat.com/directories/professional-services',
+        h2 = fetch('https://region.asiaxpat.com/directories/professional-services',
                    args.proxy)
         subs = sorted(set(re.findall(r'href="(/directories/[a-z0-9-]+(?:/[a-z0-9-]+)?)"', h2)))
         res['ax_subdirs'] = len(subs)
         res['ax_sub_samples'] = subs[:20]
         res['ax_tel_total'] = len(TEL_RE.findall(h2))
         if subs:
-            s = fetch('https://hongkong.asiaxpat.com' + subs[0], args.proxy,
-                      referer='https://hongkong.asiaxpat.com/directories/professional-services')
+            s = fetch('https://region.asiaxpat.com' + subs[0], args.proxy,
+                      referer='https://region.asiaxpat.com/directories/professional-services')
             res['ax_subpage'] = subs[0]
             res['ax_subpage_size'] = len(s)
             res['ax_subpage_tels'] = len(TEL_RE.findall(s))

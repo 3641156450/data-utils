@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""HotFrog HK 企业目录采集器
-- 从 sitemap 拿全量企业 URL, 逐页抓 JSON-LD(name/telephone/email/address)
-- 并发 + 重试 + 限速 + JSONL 增量落盘 + 断点续采
-用法:
-  python harvest_hotfrog.py --download-lists           # 下载全部企业 sitemap
-  python harvest_hotfrog.py --workers 25               # 采集(默认续采全部列表)
-  python harvest_hotfrog.py --start 0 --end 50000      # 指定区间
+"""SiteA RG enterprisexxxxx
+- x sitemap xxxenterprise URL, xxx JSON-LD(name/telephone/email/address)
+- xx + xx + xx + JSONL xxxx + xxxx
+xx:
+  python harvest_siteA.py --download-lists           # xxxxenterprise sitemap
+  python harvest_siteA.py --workers 25               # xx(xxxxxxxx)
+  python harvest_siteA.py --start 0 --end 50000      # xxxx
 """
 import argparse, base64, gzip, hashlib, json, os, re, struct, sys, threading, time, warnings
 warnings.filterwarnings('ignore')
@@ -13,10 +13,10 @@ from urllib.parse import quote
 from curl_cffi import requests as creq
 
 ALTCHA_URL = 'https://challenge.getops.io/challenge/'
-ALTCHA_TTL = 110  # challenge 有效期约128s, 留安全余量
+ALTCHA_TTL = 110  # challenge xxxx128s, xxxxx
 
 def _altcha_chunk(args):
-    """子进程: 在 [start,end) 区间找 counter"""
+    """xxx: x [start,end) xxx counter"""
     ch, start, end = args
     p = ch['parameters']
     nonce = bytes.fromhex(p['nonce'])
@@ -50,12 +50,12 @@ def altcha_payload(ch, counter):
         'solution': sol,
     }, separators=(',', ':')).encode()).decode()
 
-# 全局共享清关状态: 一次解题, 全线程复用 cookie
+#
 CLEAR_LOCK = threading.Lock()
 CLEAR_COOKIE = {'t': 0.0, 'cookies': []}
 
 def refresh_clearance(sess, sample_url):
-    """403 时解题清关, cookie 存入全局供所有线程复用"""
+    """403 xxxxx, cookie xxxxxxxxxxx"""
     with CLEAR_LOCK:
         if time.time() - CLEAR_COOKIE['t'] < 60:
             fresh = CLEAR_COOKIE['cookies']
@@ -79,11 +79,11 @@ def refresh_clearance(sess, sample_url):
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, 'data')
 PX = {'http': 'http://127.0.0.1:7890', 'https': 'http://127.0.0.1:7890'}
-SITEMAP_INDEX = 'https://www.hotfrog.hk/sitemap.xml'
-SITEMAP_ASSET = 'https://hfassets.localboard.io/sitemaps/www.hotfrog.hk/'
-LIST1 = os.path.join(DATA, 'hotfrog_urls_1.txt')
-LIST2 = os.path.join(DATA, 'hotfrog_urls_2.txt')
-OUT = os.path.join(DATA, 'hotfrog_records.jsonl')
+SITEMAP_INDEX = 'https://www.siteA.rg/sitemap.xml'
+SITEMAP_ASSET = 'https://hfassets.localboard.io/sitemaps/www.siteA.rg/'
+LIST1 = os.path.join(DATA, 'siteA_urls_1.txt')
+LIST2 = os.path.join(DATA, 'siteA_urls_2.txt')
+OUT = os.path.join(DATA, 'siteA_records.jsonl')
 PHONE_RE = re.compile(r'^\+?852([23569]\d{7})$')
 LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 CNT = {'ok': 0, 'phone': 0, 'fail': 0, 'skip': 0}
@@ -128,7 +128,7 @@ def parse_page(t, url):
         except Exception:
             continue
         items = d if isinstance(d, list) else [d]
-        # @graph 数组里的实体也要进
+#
         for d in list(items):
             if isinstance(d, dict) and '@graph' in d:
                 items += [x for x in d['@graph'] if isinstance(x, dict)]
@@ -169,7 +169,7 @@ def fetch(u, sess):
             if r.status_code in (404, 410):
                 return None
             if r.status_code == 403:
-                # ALTCHA 验证页: 全局共享清关(cookie一次解题全线程复用), 再重试
+#
                 if refresh_clearance(sess, u):
                     continue
                 time.sleep(5 + attempt * 10)
@@ -197,8 +197,8 @@ def worker(urls, wid, use_proxy=False):
                 CNT['phone'] += len(recs)
                 CNT['ok'] += 1
             else:
-                # 无电话页面也要落账占位: 否则 done 集不含它, 每次运行都重复抓,
-                # 且上层循环的"本源采尽"判定永远失灵
+#
+#
                 with open(OUT, 'a', encoding='utf-8') as f:
                     f.write(json.dumps({'url': u, 'nop': 1}, ensure_ascii=False) + '\n')
                 CNT['ok'] += 1
@@ -217,7 +217,7 @@ def main():
     ap.add_argument('--proxy', action='store_true')
     ap.add_argument('--start', type=int, default=0)
     ap.add_argument('--end', type=int, default=0)
-    ap.add_argument('--limit', type=int, default=0, help='本次最多采多少个未采 URL, 0=不限(分批循环用)')
+    ap.add_argument('--limit', type=int, default=0, help='xxxxxxxxxx URL, 0=xx(xxxxx)')
     a = ap.parse_args()
     if a.download_lists:
         download_lists()

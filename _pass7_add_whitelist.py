@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""第七轮补入白名单：14 条人工逐条读过的明确本地餐饮小店。"""
+"""xxxxxxxx：14 xxxxxxxxxxxxxxxx。"""
 ADD_NAMES = [
-    '棋子燒鵝','好客來餃子店','阿純山東餃子','餃掂手工餃子云吞專門店',
-    '燒味家族','百利火鍋海鮮酒家','嘉運茶餐廳','肥公車仔麵',
-    '蚊蚊豬老火鍋','田記魚蛋牛腩專門店','八姐餃子王','叻叻茶餐廳',
-    '德隆牛什粉麵 - 白田店','新榮記燒味',
+    'xxxx','xxxxxx','xxxxxx','xxxxxxxxxxx',
+    'xxxx','xxxxxxxx','xxxxx','xxxxx',
+    'xxxxxx','xxxxxxxxx','xxxxx','xxxxx',
+    'xxxxxx - xxx','xxxxx',
 ]

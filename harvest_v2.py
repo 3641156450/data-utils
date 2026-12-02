@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""修正版协会抓取: 用真实CSS选择器. 钟表/珠宝玉石/毛皮/鞋业。
-输出 data/assoc_harvest.json (覆盖旧版)
+"""xxxassociationxx: xxxCSSxxx. xx/xxxx/xx/xx。
+xx data/assoc_harvest.json (xxxx)
 """
 import requests, re, json, os, time, logging, sys
 from bs4 import BeautifulSoup
@@ -36,7 +36,7 @@ def clean(s):
     return re.sub(r'\s+', ' ', str(s or '')).strip(' :　')
 
 def split_name(title):
-    title = re.sub(r'[（(](銀禧會員|永久會員|會員|普通會員)[)）]', '', clean(title))
+    title = re.sub(r'[（(](xxxx|xxxx|xx|xxxx)[)）]', '', clean(title))
     m = re.search(r'^(.+?)\s+([\u4e00-\u9fff][^\s].*)$', title)
     if m:
         return m.group(1).strip(), m.group(2).strip()
@@ -44,7 +44,7 @@ def split_name(title):
 
 recs = []
 
-# ===== 1. 钟表业总会 44页 =====
+#
 def hkwatch(p):
     u = f'https://www.hkwatch.org/member.php?pageNum={p}'
     r = get(u)
@@ -71,40 +71,40 @@ def hkwatch(p):
         if phone and (len(en) >= 3 or len(zh) >= 3):
             name = (en + ' ' + zh).strip()
             out.append({'company_en': en, 'company_zh': zh, 'phone': phone, 'name': name,
-                        'address': addr, 'email': email, 'source': '香港钟表业总会',
-                        'source_url': u, 'category': '钟表制造'})
+                        'address': addr, 'email': email, 'source': 'the regionxxxxx',
+                        'source_url': u, 'category': 'xxmfg'})
     return out
 
-log.info('钟表 44页...')
+log.info('xx 44x...')
 with ThreadPoolExecutor(max_workers=5) as ex:
     fs = [ex.submit(hkwatch, p) for p in range(1, 45)]
     for f in as_completed(fs):
         try: recs.extend(f.result())
-        except Exception as e: log.warning(f'钟表 {e}')
-log.info(f'钟表累计 {len(recs)}')
+        except Exception as e: log.warning(f'xx {e}')
+log.info(f'xxxx {len(recs)}')
 
-# ===== 2. 珠宝玉石厂商会 A-Z =====
+#
 def jja(letter):
-    u = f'https://jja.com.hk/member-list.php?letter={letter}'
+    u = f'https://jja.com.rg/member-list.php?letter={letter}'
     r = get(u)
     if not r:
         return []
-    r.encoding = 'utf-8'  # 修正latin1误读
+    r.encoding = 'utf-8'  # xxlatin1xx
     s = BeautifulSoup(r.text, 'lxml')
     out = []
-    # 每个会员是一个容器, 内有多行 .table-tr, 公司名在前
-    # 按 .table-tr 遍历, 电话行取号码, 公司名取该卡片开头标题
+#
+#
     for tr in s.select('.table-tr'):
         divs = [clean(d.get_text(' ', strip=True)) for d in tr.select(':scope > div')]
         if len(divs) < 2:
             continue
         label, val = divs[0], divs[1]
-        if '電話' not in label and '电话' not in label:
+        if 'phone' not in label and 'phone' not in label:
             continue
         phone = norm_phone(val)
         if not phone:
             continue
-        # 往上找最近的公司名(标题div)
+#
         name = ''
         addr = ''
         prev = tr.find_previous(['div', 'h3', 'h4', 'a'])
@@ -116,29 +116,29 @@ def jja(letter):
             t = clean(node.get_text(' ', strip=True))
             if not t or len(t) > 60:
                 continue
-            if t.startswith(('地址', '電話', '電郵', '詳情', '首頁', '會員', '下一頁', '上一頁')):
-                if t.startswith('地址') and not addr:
-                    addr = t.replace('地址', '', 1).strip(' :')
+            if t.startswith(('xx', 'phone', 'xx', 'xx', 'xx', 'xx', 'xxx', 'xxx')):
+                if t.startswith('xx') and not addr:
+                    addr = t.replace('xx', '', 1).strip(' :')
                 continue
-            if any(c in t for c in ['公司', '有限公司', 'LTD', 'LIMITED', '珠寶', '珠宝', 'CO.', '企業', '廠']):
+            if any(c in t for c in ['company', 'ltdcompany', 'LTD', 'LIMITED', 'xx', 'xx', 'CO.', 'enterprise', 'x']):
                 name = t
                 break
         en, zh = split_name(name) if name else ('', '')
         if len(en) >= 3 or len(zh) >= 2:
             out.append({'company_en': en, 'company_zh': zh, 'phone': phone,
                         'name': (en + ' ' + zh).strip(), 'address': addr, 'email': '',
-                        'source': '香港珠宝玉石厂商会', 'source_url': u, 'category': '珠宝玉石'})
+                        'source': 'the regionxxxxxchamber', 'source_url': u, 'category': 'xxxx'})
     return out
 
-log.info('珠宝玉石 A-Z...')
+log.info('xxxx A-Z...')
 with ThreadPoolExecutor(max_workers=5) as ex:
     fs = [ex.submit(jja, c) for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
     for f in as_completed(fs):
         try: recs.extend(f.result())
         except Exception as e: pass
-log.info(f'珠宝累计 {len(recs)}')
+log.info(f'xxxx {len(recs)}')
 
-# ===== 3. 毛皮业协会 =====
+#
 def hkff(letter):
     u = f'http://mail.hkff.org/listOfRetailers.php?cate_id=5&lang=3&letter={letter}'
     r = get(u)
@@ -148,19 +148,19 @@ def hkff(letter):
     lines = [clean(x) for x in txt.split('\n') if clean(x)]
     out = []
     for i, ln in enumerate(lines):
-        if ln in ('電話', '电话'):
-            # 号码在下一行
+        if ln in ('phone', 'phone'):
+#
             phone = norm_phone(lines[i+1]) if i+1 < len(lines) else ''
             if not phone or i < 3:
                 continue
-            # 结构: 地址 / 地址值 / 電話 / 号码 / 聯絡人 / 联系人 / 公司名(在更前)
+#
             addr = lines[i-1]
-            # 公司名: 在"地址"标签之前
+#
             name = ''
             for j in range(i-2, max(-1, i-7), -1):
-                if lines[j] in ('地址', '電話', '聯絡人', '網址', '聯絡'):
+                if lines[j] in ('xx', 'phone', 'contactx', 'xx', 'contact'):
                     continue
-                if len(lines[j]) >= 3 and not lines[j].startswith(('新界', '九龍', '香港', 'Flat', 'Unit', 'Room')):
+                if len(lines[j]) >= 3 and not lines[j].startswith(('xx', 'xx', 'the region', 'Flat', 'Unit', 'Room')):
                     name = lines[j]
                     break
             if not name:
@@ -169,24 +169,24 @@ def hkff(letter):
             if len(en) >= 3 or len(zh) >= 2:
                 out.append({'company_en': en, 'company_zh': zh, 'phone': phone,
                             'name': (en + ' ' + zh).strip(), 'address': addr, 'email': '',
-                            'source': '香港毛皮业协会', 'source_url': u, 'category': '毛皮制造'})
+                            'source': 'the regionxxxassociation', 'source_url': u, 'category': 'xxmfg'})
     return out
 
-log.info('毛皮 A-Z...')
+log.info('xx A-Z...')
 with ThreadPoolExecutor(max_workers=5) as ex:
     fs = [ex.submit(hkff, c) for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
     for f in as_completed(fs):
         try: recs.extend(f.result())
         except Exception: pass
-log.info(f'毛皮累计 {len(recs)}')
+log.info(f'xxxx {len(recs)}')
 
-# 去重
+#
 seen = set(); uniq = []
 for r in recs:
     if r['phone'] not in seen:
         seen.add(r['phone']); uniq.append(r)
 json.dump(uniq, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 from collections import Counter
-log.info(f'=== 总计 {len(uniq)} ===')
+log.info(f'=== xx {len(uniq)} ===')
 for k, v in Counter(r['source'] for r in uniq).most_common():
     log.info(f'  {v:5d} {k}')

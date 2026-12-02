@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-r"""终局闸门：一条命令跑完六轮全部判定尺子 + 1119 个历史被剔名 + 敏感口径 + 硬规则。
+r"""xxxx：xxxxxxxxxxxxxx + 1119 xxxxxx + xxxx + xxx。
 
-不再分轮。任何新批次进来，只需：
-    python -X utf8 final_gate.py --input <csv路径>
+xxxx。xxxxxxx，xx：
+    python -X utf8 final_gate.py --input <csvxx>
 
-退出码：0=全绿；2=有残留（看 _final_sweep_hits.csv）；3=规则自检失败。
+xxx：0=xx；2=xxx（x _final_sweep_hits.csv）；3=xxxxxx。
 """
 import argparse
 import csv
@@ -54,7 +54,7 @@ def load_all_removed():
             continue
         with open(p, encoding='utf-8-sig', newline='') as f:
             for r in csv.DictReader(f):
-                v = r.get('公司名称') or r.get('公司名稱') or ''
+                v = r.get('companyxx') or r.get('companyxx') or ''
                 if v:
                     names.add(norm(v))
     return names
@@ -63,38 +63,38 @@ def load_all_removed():
 def check_rows(rows, removed, sup):
     cp, cn, bad, hits = set(), set(), Counter(), []
     for i, r in enumerate(rows, 1):
-        nm = r.get('公司名稱', '')
+        nm = r.get('companyxx', '')
         n = norm(nm)
         why = None
         if bad_reason(nm):
-            why = '第二轮残留'
+            why = 'xxxxx'
         elif v3_residual(nm):
-            why = '第三轮残留'
+            why = 'xxxxx'
         elif is_added_bad(nm):
-            why = '补入复核残留'
+            why = 'xxxxxx'
         elif v4_hit(nm):
-            why = '第四轮残留'
+            why = 'xxxxx'
         elif v5_hit(nm):
-            why = '第五轮残留'
+            why = 'xxxxx'
         elif v6_hit(nm):
-            why = '第六轮残留'
+            why = 'xxxxx'
         elif n in removed:
-            why = '历史被剔名回流'
+            why = 'xxxxxxx'
         elif n not in KEEP_SET and brand_hit(nm):
-            why = '品牌连锁漏网'
-        elif sensitive_hit(nm, r.get('類別', '')):
-            why = '敏感口径'
+            why = 'xxxxxx'
+        elif sensitive_hit(nm, r.get('xx', '')):
+            why = 'xxxx'
         elif '\\u' in nm:
-            why = 'unicode残留'
+            why = 'unicodexx'
         else:
             h = classify(r, cp, cn, sup)
             if h:
-                why = '硬规则:' + h[0]
+                why = 'xxx:' + h[0]
         if why:
             bad[why] += 1
-            hits.append((i, n, r.get('電話', ''), why, r.get('來源鏈接', '')))
+            hits.append((i, n, r.get('phone', ''), why, r.get('xsourcexx', '')))
         else:
-            cp.add(phone8(r.get('電話', '')))
+            cp.add(phone8(r.get('phone', '')))
             k = company_key(nm)
             if k and len(k) >= 3:
                 cn.add(k)
@@ -104,37 +104,37 @@ def check_rows(rows, removed, sup):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--input', default=os.path.join(OUT, '20261202_10000.csv'),
-                    help='待筛 CSV 路径，默认当前正式交付件')
+                    help='xfilter CSV xx，xxxxxxxxx')
     ap.add_argument('--out', default=os.path.join(OUT, '_final_sweep_hits.csv'),
-                    help='残留明细输出路径')
+                    help='xxxxxxxx')
     args = ap.parse_args()
 
     ok, issues = boss_rules.audit()
     if not ok:
-        print('[规则自检失败]', issues)
+        print('[xxxxxx]', issues)
         sys.exit(3)
 
     with open(args.input, encoding='utf-8-sig', newline='') as f:
         rows = list(csv.DictReader(f))
     removed = all_removed_names()
     sup = build_suppression()
-    print('输入 %s | %d 条' % (os.path.basename(args.input), len(rows)))
-    print('一次过筛：六轮尺子 + %d 个历史被剔名 + 敏感口径 + 硬规则' % len(removed))
+    print('xx %s | %d x' % (os.path.basename(args.input), len(rows)))
+    print('xxxfilter：xxxx + %d xxxxxx + xxxx + xxx' % len(removed))
 
     bad, hits = check_rows(rows, removed, sup)
     with open(args.out, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['行号', '公司名', '電話', '残留原因', '來源鏈接'])
+        w.writerow(['xx', 'companyx', 'phone', 'xxxx', 'xsourcexx'])
         w.writerows(hits)
 
     if hits:
-        print('[未过] 残留 %d 条 %s' % (len(hits), dict(bad)))
+        print('[xx] xx %d x %s' % (len(hits), dict(bad)))
         for x in hits[:50]:
             print('%d|%s|%s|%s' % (x[0], x[1], x[2], x[3]))
-        print('明细 ->', args.out)
+        print('xx ->', args.out)
         sys.exit(2)
-    print('[全绿] 残留 0 —— 该批次已一次过完全部已知规则')
-    print('明细 ->', args.out)
+    print('[xx] xx 0 —— xxxxxxxxxxxxxx')
+    print('xx ->', args.out)
 
 
 if __name__ == '__main__':

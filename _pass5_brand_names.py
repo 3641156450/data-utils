@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第五轮：中文短名里的连锁/老字号连锁品牌（人工逐条判定）。"""
+"""xxx：xxxxxxxx/xxxxxxx（xxxxxx）。"""
 PASS5_BRANDS = [
-    '八方雲集','元绿寿司','千两','凱施餅店','一鳴拉麵','乐天皇朝',
-    '何洪记','九记牛腩','健康工房','上海姥姥','全家風味','世家百貨',
+    'xxxx','xxxx','xx','xxxx','xxxx','xxxx',
+    'xxx','xxxx','xxxx','xxxx','xxxx','xxxx',
 ]

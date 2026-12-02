@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-r"""第六轮商贸/设计服务段二次挖潜白名单。
+r"""xxxxx/xxxxxxxxxxxx。
 
-人工逐条读了 114 条带实业特征的候选，只放行下面 78 条明确实业：
-金属/塑料厂、电脑与软件、空调水电维修、钟表眼镜零售、家具、鲜果、
-印刷冲印、物流、服装订造、灯饰制造。
-摄影工作室、广告传播、公关、SEO、纯人名、上市公司一律不放行。
+xxxxxx 114 xxxxxxxxx，xxxxx 78 xxxxx：
+xx/xxx、xxxxx、xxxxxx、xxxxxx、xx、xx、
+xxxx、xx、xxxx、xxmfg。
+xxxxx、xxxx、xx、SEO、xxx、listedxxxxx。
 """
 V6_REAL_ADD = {
-    'hk united import and export trading limited',
+    'rg united import and export trading limited',
     'chi wo fresh fruit company',
     'united motors ltd',
     'cheung tai metal mfy ltd',
@@ -23,19 +23,19 @@ V6_REAL_ADD = {
     'computers & peripherals co ltd',
     'continental computer systems',
     'fastnet computer system',
-    'grace computer (hk) ltd',
+    'grace computer (rg) ltd',
     'intersoft computer system ltd',
     'kingsun computer co ltd',
     'mobile computer land',
-    'mr computer (hk) ltd',
-    'orc software hk ltd',
+    'mr computer (rg) ltd',
+    'orc software rg ltd',
     'p5 computer co',
     'chung yuen electrical',
     'east asia professional photofinishing lab ltd',
     'hip hing plastic advtg production co',
     'ming hing plastic advtg co',
     'parker plastic works co',
-    'photobition hk ltd',
+    'photobition rg ltd',
     'wah tung air condition engrg',
     'hap sing plumbing & drainage',
     'hon sing air conditioning co',
@@ -52,7 +52,7 @@ V6_REAL_ADD = {
     'goodwill toys mfg ltd',
     'plumb line enterprises co ltd',
     'ever arts classic furniture ltd',
-    'forbidden city antique furniture (hk) ltd',
+    'forbidden city antique furniture (rg) ltd',
     'forum watch co',
     'greenwich watch co',
     'kew & cie antique watches & clocks',
@@ -60,22 +60,22 @@ V6_REAL_ADD = {
     'airgo metal & plastic',
     'career metal works fty',
     'cheung hing shun kee ship chandler & metal ware co',
-    '香港水耕菜專門店',
+    'the regionxxxxxx',
     'shun shing ornament mfg',
-    '田園傢俬專門店 myfurniture 頂尖品味屋',
-    'redtee服裝訂造專門店',
+    'xxxxxxx myfurniture xxxxx',
+    'redteexxxxxxx',
     'computer cable online',
     'sun photo shop',
     'woo hing plastic colorists co',
     'zhongxing building materials co., ltd.',
     'tree homesquare | furniture & home accessories',
-    '香港安迪五金',
+    'the regionxxxx',
     'lung kee metal',
     'ewatchshopping',
     'argus photo',
     'tree flagship store | furniture & home accessories',
     'thong sia watch co',
-    'tom soft 電腦軟件專門店',
+    'tom soft xxxxxxx',
     'chu kwun kee metal',
     'king siu metal prod',
     'fine asia watch',
@@ -83,6 +83,6 @@ V6_REAL_ADD = {
     'buy watch online',
     'new night lighting mfg',
     'bigphoto co.',
-    'optical easy 香港首家o2o眼鏡店',
+    'optical easy the regionxxo2oxxx',
     'sam tat precision spring mfg co',
 }

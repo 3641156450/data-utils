@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""hellotoby biz 商户页采集器 (2026-11-28 新矿)。
-biz storefront 页为 SEO 公开电话+地址, 与配对服务的藏电话无关。
-URL 源: data/toby_merchant_sitemap.xml (6360 页)。
+"""hellositeD biz xxxxxx (2026-11-28 xx)。
+biz storefront xx SEO xxphone+xx, xxxxxxxphonexx。
+URL source: data/siteD_merchant_sitemap.xml (6360 x)。
 
-用法:
-  python harvest_toby.py                     # 续采(断点 state_toby.json)
-  python harvest_toby.py --workers 12 --limit 100   # 限页测试
-输出: data/toby_records.jsonl
-退出码: 0=队列清空 | 1=异常
+xx:
+  python harvest_siteD.py                     # xx(xx state_siteD.json)
+  python harvest_siteD.py --workers 12 --limit 100   # xxxx
+xx: data/siteD_records.jsonl
+xxx: 0=xxxx | 1=xx
 """
 import argparse
 import json
@@ -18,9 +18,9 @@ import threading
 import time
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-SITEMAP = os.path.join(BASE, 'data', 'toby_merchant_sitemap.xml')
-OUT = os.path.join(BASE, 'data', 'toby_records.jsonl')
-STATE = os.path.join(BASE, 'state_toby.json')
+SITEMAP = os.path.join(BASE, 'data', 'siteD_merchant_sitemap.xml')
+OUT = os.path.join(BASE, 'data', 'siteD_records.jsonl')
+STATE = os.path.join(BASE, 'state_siteD.json')
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36')
 PX = {'http': 'http://127.0.0.1:7890', 'https': 'http://127.0.0.1:7890'}
@@ -33,8 +33,8 @@ except ImportError:
     import urllib.request
     creq = None
 
-TEL_BAD = re.compile(r'^(2000\d{5}|2025\d{5}|2026\d{5}|99998888)$')  # 占位/样例
-# 2026-11-29 修复: 香港电话首位不止 23569, 还有 4/7/8 (如 46274445/70726144/81016988)
+TEL_BAD = re.compile(r'^(2000\d{5}|2025\d{5}|2026\d{5}|99998888)$')  # xx/xx
+#
 PHONE_RE = re.compile(r'>([23456789]\d{7})<')
 
 
@@ -55,16 +55,16 @@ def fetch(url, sess):
 
 
 def parse_biz(html, url):
-    """提取: 名(title/h1) / 电话(電話标签后) / 地址(地址标签后)"""
+    """xx: x(title/h1) / phone(phonexxx) / xx(xxxxx)"""
     name = ''
     m = re.search(r'<title[^>]*>([^<]{2,120})', html)
     if m:
-        name = re.sub(r'\s*\|\s*(hellotoby|toby).*$', '', m.group(1), flags=re.I).strip()
+        name = re.sub(r'\s*\|\s*(hellositeD|siteD).*$', '', m.group(1), flags=re.I).strip()
     if not name:
         m = re.search(r'<h1[^>]*>([^<]{2,80})</h1>', html)
         name = m.group(1).strip() if m else ''
     phone = ''
-    m = re.search(r'電話</div><div[^>]*>([23456789]\d{7})<', html)
+    m = re.search(r'phone</div><div[^>]*>([23456789]\d{7})<', html)
     if m:
         phone = m.group(1)
     if not phone:
@@ -72,13 +72,13 @@ def parse_biz(html, url):
         if m:
             phone = m.group(2)
     addr = ''
-    m = re.search(r'地址</div><div[^>]*>([^<]{4,120})<', html)
+    m = re.search(r'xx</div><div[^>]*>([^<]{4,120})<', html)
     if m:
         addr = m.group(1).strip()
     if not phone or TEL_BAD.match(phone):
         return None
     return {'url': url, 'name': name, 'phone': phone, 'addr': addr,
-            'source': 'HelloToby biz 商户'}
+            'source': 'HelloSiteD biz xx'}
 
 
 def done_urls():
@@ -90,8 +90,8 @@ def done_urls():
                     done.add(json.loads(line)['url'])
                 except Exception:
                     pass
-    # 无电话页占位账 (2026-11-29 修复: 写入是纯文本行, 旧代码误用 json.load 导致
-    # 占位账读不回来、每轮重复采同一批页死循环; 改为按行读, 兼容历史 JSON 数组格式)
+#
+#
     if os.path.exists(STATE):
         try:
             raw = open(STATE, encoding='utf-8').read()
@@ -151,8 +151,8 @@ def main():
     for t in ths:
         t.join()
     dt = time.time() - t0
-    print(f'[汇总] ok(带电话) {CNT["phone"]} | 无电话 {CNT["nop"]} | '
-          f'失败 {CNT["fail"]} | 用时 {dt:.0f}s')
+    print(f'[xx] ok(xphone) {CNT["phone"]} | xphone {CNT["nop"]} | '
+          f'xx {CNT["fail"]} | xx {dt:.0f}s')
     return 0 if CNT['fail'] < len(todo) * 0.5 else 1
 
 

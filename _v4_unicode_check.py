@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""列出当前交付件中公司名仍为 \\uXXXX 转义形式的条目。"""
+"""xxxxxxxxcompanyxxx \\uXXXX xxxxxxx。"""
 import csv, os, re, sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(os.path.join(BASE, '..'))
@@ -9,9 +9,9 @@ from _human2_bad_names import norm
 p = os.path.join(OUT, '20261202_10000.csv')
 with open(p, encoding='utf-8-sig', newline='') as f:
     rows = list(csv.DictReader(f))
-found = [(i, r) for i, r in enumerate(rows, 1) if '\\u' in r.get('公司名稱', '')]
-print('转义名 %d 条' % len(found))
+found = [(i, r) for i, r in enumerate(rows, 1) if '\\u' in r.get('companyxx', '')]
+print('xxx %d x' % len(found))
 for i, r in found:
-    print('%5d | 原=%s | 解=%s | %s | %s | %s' % (
-        i, r.get('公司名稱', ''), norm(r.get('公司名稱', '')),
-        r.get('電話', ''), r.get('數據源', ''), r.get('來源鏈接', '')[:70]))
+    print('%5d | x=%s | x=%s | %s | %s | %s' % (
+        i, r.get('companyxx', ''), norm(r.get('companyxx', '')),
+        r.get('phone', ''), r.get('datasource', ''), r.get('xsourcexx', '')[:70]))

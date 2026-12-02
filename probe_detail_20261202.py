@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""深挖: 抓 globalsources / bizpages / tradekey 的详情页样本, 看电话能否提取。"""
+"""xx: x globalsources / bizpages / tradekey xxxxxx, xphonexxxx。"""
 import re
 import urllib3
 from curl_cffi import requests as creq
@@ -28,15 +28,15 @@ def links(html, base, pat):
 
 for name, home, pat in [
     ('globalsources', 'https://www.globalsources.com/', r'(company|supplier|product|/s.+)'),
-    ('bizpages', 'https://www.bizpages.com.hk/', r'(company|biz|business|detail|profile)'),
+    ('bizpages', 'https://www.bizpages.com.rg/', r'(company|biz|business|detail|profile)'),
     ('tradekey', 'https://www.tradekey.com/', r'(company|product|supplier|buyer)'),
 ]:
     print('=' * 90)
     print(f'### {name} home={home}')
     _, st, html = get(home)
-    print('home状态', st, '字节', len(html))
+    print('homexx', st, 'xx', len(html))
     ls = links(html, home, pat)
-    print('详情链接样本:')
+    print('xxxxxx:')
     for u in ls:
         print('  ', u)
     for u in ls[:3]:
@@ -46,6 +46,6 @@ for name, home, pat in [
             p = m.group(2)
             if not DATE.match(p) and not re.match(r'^(2000|9999|1234)', p):
                 phones.add(p)
-        # 抓 tel: 链接
+#
         tels = set(re.findall(r'tel:([+\d\s-]{8,16})', h2, re.I))
-        print(f'  详情 {st2} 字节{len(h2)} 电话样式={sorted(phones)[:8]} tel={list(tels)[:4]} url={fu[:100]}')
+        print(f'  xx {st2} xx{len(h2)} phonexx={sorted(phones)[:8]} tel={list(tels)[:4]} url={fu[:100]}')

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""把 data/mall_records.jsonl 中 newtownplaza 净新记录过筛入池。
+"""x data/mall_records.jsonl x newtownplaza xxxxxfilterxx。
 
-运行: python ingest_ntp_20261128.py
+xx: python ingest_ntp_20261128.py
 """
 import csv
 import os
@@ -16,21 +16,21 @@ from daily_grow_backup import phone8  # noqa: E402
 from reclean_deliver_20261126 import bad_quality  # noqa: E402
 
 MALL = os.path.join(BASE, 'data', 'mall_records.jsonl')
-POOL = os.path.join(BASE, 'data', 'hk_contacts_backup.csv')
-MAIN = os.path.join(BASE, 'data', 'hk_contacts_main10000.csv')
-SRC_TAG = 'HK 商场店铺目录'
+POOL = os.path.join(BASE, 'data', 'rg_contacts_backup.csv')
+MAIN = os.path.join(BASE, 'data', 'rg_contacts_main10000.csv')
+SRC_TAG = 'RG xxxxxx'
 
 CAT_MAP = {
-    'ladies fashion': '服装纺织', 'men fashion': '服装纺织',
-    'sportswear and equipment': '服装纺织', 'kids wear': '服装纺织',
-    'leather goods shoes bags': '服装纺织',
-    'beauty and healthcare': '美容美发',
-    'audio visual electrical appliances': '电子机电',
-    'supermarket': '商贸服务', 'confectionary': '餐饮食品',
-    'deli and confectionery': '餐饮食品',
-    'jewellery watches': '珠宝首饰', 'jewellery': '珠宝首饰',
-    'books stationery gifts': '设计服务', 'home leisure': '商贸服务',
-    'restaurants': '餐饮食品', 'cafe': '餐饮食品',
+    'ladies fashion': 'xxxx', 'men fashion': 'xxxx',
+    'sportswear and equipment': 'xxxx', 'kids wear': 'xxxx',
+    'leather goods shoes bags': 'xxxx',
+    'beauty and healthcare': 'xxxx',
+    'audio visual electrical appliances': 'xxxx',
+    'supermarket': 'xxxx', 'confectionary': 'xxxx',
+    'deli and confectionery': 'xxxx',
+    'jewellery watches': 'xxxx', 'jewellery': 'xxxx',
+    'books stationery gifts': 'xxxx', 'home leisure': 'xxxx',
+    'restaurants': 'xxxx', 'cafe': 'xxxx',
 }
 
 
@@ -38,15 +38,15 @@ def main():
     used_p = set()
     for path in (POOL, MAIN):
         for r in csv.DictReader(open(path, encoding='utf-8-sig')):
-            p = phone8(r.get('電話', ''))
+            p = phone8(r.get('phone', ''))
             if p:
                 used_p.add(p)
-    # jsonl 里 newtownplaza 已入池的去重: 记录追加后 key 无法回查, 用电话判
+#
     added = 0
     mine = dup = 0
     with open(POOL, 'a', encoding='utf-8-sig', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['公司名稱', '電話', '號碼類型', '郵箱',
-                                          '數據源', '來源鏈接', '類別'])
+        w = csv.DictWriter(f, fieldnames=['companyxx', 'phone', 'numberxx', 'email',
+                                          'datasource', 'xsourcexx', 'xx'])
         for line in open(MALL, encoding='utf-8'):
             r = json.loads(line) if (json := __import__('json')) else None
             if 'newtownplaza' not in r.get('key', ''):
@@ -54,7 +54,7 @@ def main():
             p = phone8(r['phone'])
             if not p or len(p) != 8:
                 continue
-            if bad_quality({'公司名稱': r['name'], '電話': r['phone'], '郵箱': ''}):
+            if bad_quality({'companyxx': r['name'], 'phone': r['phone'], 'email': ''}):
                 continue
             if ban_rules.is_mine(r['name'], '', r.get('url', ''), r.get('cat', '')):
                 mine += 1
@@ -63,14 +63,14 @@ def main():
                 dup += 1
                 continue
             used_p.add(p)
-            cat = CAT_MAP.get(r.get('cat', ''), '商贸服务')
+            cat = CAT_MAP.get(r.get('cat', ''), 'xxxx')
             tel = f'+852 {p}'
-            tel_type = '固话' if p[0] in '23' else '手机'
-            w.writerow({'公司名稱': r['name'], '電話': tel, '號碼類型': tel_type,
-                        '郵箱': '', '數據源': SRC_TAG,
-                        '來源鏈接': r.get('url', ''), '類別': cat})
+            tel_type = 'xx' if p[0] in '23' else 'xx'
+            w.writerow({'companyxx': r['name'], 'phone': tel, 'numberxx': tel_type,
+                        'email': '', 'datasource': SRC_TAG,
+                        'xsourcexx': r.get('url', ''), 'xx': cat})
             added += 1
-    print(f'[入池] 新增 {added} | 扫雷剔 {mine} | 撞号剔 {dup}')
+    print(f'[xx] xx {added} | xxx {mine} | xxx {dup}')
     return 0
 
 

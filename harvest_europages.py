@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
 """
-harvest_europages.py — Europages 香港供应商采集（源 3）
+harvest_europages.py — Europages the regionsupplierxx（source 3）
 
-路线: europages.co.uk /companies/hong kong.html 分页, 页面内嵌 application/json
-含公司名+电话。直连会被 bot challenge(202) 拦, 被拦时:
-  - 未加 --proxy: 报错退出(退出码 2), 提示先启动 mihomo
-  - 加了 --proxy: 走 http://127.0.0.1:7890 (mihomo)
+xx: europages.co.uk /companies/hong kong.html xx, xxxx application/json
+xcompanyx+phone。xxxx bot challenge(202) x, xxx:
+  - xx --proxy: xxxx(xxx 2), xxxxx mihomo
+  - xx --proxy: x http://127.0.0.1:7890 (mihomo)
 
-特性:
-  - 分页断点(state), 每晚按 --max-pages 慢慢往前翻 = 增长式
-  - TLS 指纹伪装(curl_cffi chrome)
-  - 重试退避 + 限速
-  - 源头剔除无电话条目
+xx:
+  - xxxx(state), xxx --max-pages xxxxx = xxx
+  - TLS xxxx(curl_cffi chrome)
+  - xxxx + xx
+  - sourcexxxxphonexx
 
-用法:
-  python harvest_europages.py                   # 直连尝试
-  python harvest_europages.py --proxy           # 走 mihomo 7890
-  python harvest_europages.py --max-pages 40    # 本次最多翻 40 页(默认 30)
-  python harvest_europages.py --start-page 0    # 从第 0 页重新开始
+xx:
+  python harvest_europages.py                   # xxxx
+  python harvest_europages.py --proxy           # x mihomo 7890
+  python harvest_europages.py --max-pages 40    # xxxxx 40 x(xx 30)
+  python harvest_europages.py --start-page 0    # xx 0 xxxxx
 
-输出: data/europages_records.jsonl  每行: {key, name, phone, email, url}
-退出码: 0=成功 | 2=被拦/失败 | 1=内部异常
+xx: data/europages_records.jsonl  xx: {key, name, phone, email, url}
+xxx: 0=xx | 2=xx/xx | 1=xxxx
 """
 import argparse
 import datetime
@@ -78,7 +78,7 @@ def fetch_page(s, url):
         except Exception as e:
             last = f'{type(e).__name__}: {str(e)[:60]}'
             time.sleep(8 * (attempt + 1))
-    print(f'  [放弃] {url} -> {last}', flush=True)
+    print(f'  [xx] {url} -> {last}', flush=True)
     return None
 
 
@@ -86,7 +86,7 @@ INLINE_RE = re.compile(r'<script type="application/json"[^>]*>(.*?)</script>', r
 
 
 def walk_phones(o, out):
-    """递归找含 name/phone 的节点"""
+    """xxxx name/phone xxx"""
     if isinstance(o, dict):
         name = None
         phone = None
@@ -107,7 +107,7 @@ def walk_phones(o, out):
 
 
 def parse_page(html):
-    """从页面内嵌 JSON 抽 (name, phone); 顺便抓翻页线索"""
+    """xxxxx JSON x (name, phone); xxxxxxx"""
     comps = []
     for m in INLINE_RE.findall(html):
         try:
@@ -116,7 +116,7 @@ def parse_page(html):
             continue
         walk_phones(data, comps)
     if not comps:
-        # 兜底: 直接扫 JSON 里的电话字符串(经验: EP 内联 JSON 有 phone 字段)
+#
         for m in INLINE_RE.findall(html):
             for nm, ph in re.findall(r'"(?:companyName|name)"\s*:\s*"([^"]{3,90})"[^}]{0,600}?"(phone|telephone)"\s*:\s*"([^"]{8,25})"', m):
                 comps.append((nm, ph))
@@ -124,10 +124,10 @@ def parse_page(html):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Europages 香港供应商采集')
-    ap.add_argument('--proxy', action='store_true', help='走 mihomo 127.0.0.1:7890')
-    ap.add_argument('--max-pages', type=int, default=30, help='本次最多翻多少页')
-    ap.add_argument('--start-page', type=int, default=-1, help='覆盖断点起始页, -1=用断点')
+    ap = argparse.ArgumentParser(description='Europages the regionsupplierxx')
+    ap.add_argument('--proxy', action='store_true', help='x mihomo 127.0.0.1:7890')
+    ap.add_argument('--max-pages', type=int, default=30, help='xxxxxxxx')
+    ap.add_argument('--start-page', type=int, default=-1, help='xxxxxxx, -1=xxx')
     args = ap.parse_args()
 
     os.makedirs(DATA, exist_ok=True)
@@ -138,17 +138,17 @@ def main():
     try:
         s = make_session(args.proxy)
     except ImportError:
-        print('[失败] 缺 curl_cffi: pip install curl_cffi')
+        print('[xx] x curl_cffi: pip install curl_cffi')
         return 1
 
-    print(f'[开始] 起始页 {page} | 本次最多 {args.max_pages} 页 | 代理: {"mihomo 7890" if args.proxy else "直连"}')
+    print(f'[xx] xxx {page} | xxxx {args.max_pages} x | xx: {"mihomo 7890" if args.proxy else "xx"}')
     n_new = 0
     blocked = False
     fh = open(JSONL, 'a', encoding='utf-8')
     try:
         for i in range(args.max_pages):
             url = LIST_URL if page == 0 else re.sub(r'\.html$', f'-{page}.html', LIST_URL)
-            # EP 分页格式可能是 /companies/hong kong-2.html 或 ?page=2, 两种都试
+#
             html = fetch_page(s, url)
             if html is None and page > 0:
                 url2 = f'{LIST_URL}?page={page + 1}'
@@ -157,7 +157,7 @@ def main():
                 blocked = True
                 break
             if len(html) < 5000:
-                print(f'  页 {page}: 返回过短({len(html)}b), 可能到底或被拦, 停止')
+                print(f'  x {page}: xxxx({len(html)}b), xxxxxxx, xx')
                 break
             comps = parse_page(html)
             added = 0
@@ -173,7 +173,7 @@ def main():
                 fh.write(json.dumps(rec, ensure_ascii=False) + '\n')
                 added += 1
             n_new += added
-            print(f'  页 {page}: 候选 {len(comps)} -> 新增 {added}', flush=True)
+            print(f'  x {page}: xx {len(comps)} -> xx {added}', flush=True)
             st['next_page'] = page + 1
             st['seen'] = list(seen)[-50000:]
             if (i + 1) % 5 == 0:
@@ -184,10 +184,10 @@ def main():
         fh.close()
         save_state(st)
         if blocked:
-            print('[被拦] 直连 challenge 且未走代理 / 代理也失败。'
-                  '启动 mihomo(桌面 mihomo-proxy 目录)后加 --proxy 重跑, 任务可续断点。')
+            print('[xx] xx challenge xxxxx / xxxxx。'
+                  'xx mihomo(xx mihomo-proxy xx)xx --proxy xx, xxxxxx。')
             return 2
-    print(f'[完成] 新增 {n_new} 条 -> {JSONL} | 断点 next_page={st["next_page"]}')
+    print(f'[xx] xx {n_new} x -> {JSONL} | xx next_page={st["next_page"]}')
     return 0
 
 

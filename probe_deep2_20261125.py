@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""第二轮深挖: EBD 绝对链接结构 + asiaxpat cookie 会话。
-用法: python probe_deep2_20261125.py [--proxy ...]
+"""xxxxx: EBD xxxxxx + asiaxpat cookie xx。
+xx: python probe_deep2_20261125.py [--proxy ...]
 """
 import argparse
 import http.cookiejar
@@ -52,19 +52,19 @@ def main():
     args = ap.parse_args()
     res = {}
 
-    # ---- EBD: 通用 href 扫描看链接结构 ----
+    # ---- EBD: xx href xxxxxxx ----
     try:
         op, _ = make_opener(args.proxy)
         html = fetch(op, 'https://www.expressbusinessdirectory.com/Companies/Hong-Kong')
         hrefs = re.findall(r'href="([^"]+)"', html)
         res['ebd_href_total'] = len(hrefs)
-        # 非静态资源、站点内链接
+#
         inner = [h for h in hrefs if 'expressbusinessdirectory' in h
                  and not re.search(r'\.(css|js|png|jpg|ico)', h)]
         res['ebd_inner_samples'] = inner[:40]
         tel = list(dict.fromkeys(TEL_RE.findall(html)))
         res['ebd_tels'] = tel[:10]
-        # 找电话附近文本, 确认是公司条目还是页脚
+#
         ctx = []
         for t in tel[:3]:
             i = html.find(t)
@@ -75,17 +75,17 @@ def main():
     except Exception as e:
         res['ebd_error'] = f'{type(e).__name__}: {str(e)[:150]}'
 
-    # ---- AsiaXpat: cookie 会话抓子页 ----
+    # ---- AsiaXpat: cookie xxxxx ----
     try:
         op, jar = make_opener(args.proxy)
-        base = 'https://hongkong.asiaxpat.com/directories/professional-services'
+        base = 'https://region.asiaxpat.com/directories/professional-services'
         h2 = fetch(op, base)
         subs = sorted(set(re.findall(r'href="(/directories/[a-z0-9-]+(?:/[a-z0-9-]+)?)"', h2)))
         res['ax_subdirs'] = len(subs)
         res['ax_sub_samples'] = subs[:20]
         res['ax_tel_total'] = len(TEL_RE.findall(h2))
         if subs:
-            s = fetch(op, 'https://hongkong.asiaxpat.com' + subs[0], referer=base)
+            s = fetch(op, 'https://region.asiaxpat.com' + subs[0], referer=base)
             res['ax_subpage'] = subs[0]
             res['ax_subpage_size'] = len(s)
             res['ax_subpage_tels'] = len(TEL_RE.findall(s))

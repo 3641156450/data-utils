@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""商场店铺目录采集器 (2026-11-25 新矿: Harbour City 海港城等)。
-服务端渲染的 mall 目录页, 每行 = 店铺名 + 铺位 + 电话 + 分类 + 详情链接。
+"""xxxxxxxxx (2026-11-25 xx: Harbour City xxxx)。
+xxxxxx mall xxx, xx = xxx + xx + phone + xx + xxxx。
 
-适配表: MALLS = { mall: {'parser': ..., 'list_urls': [...]}}
-新商场只加配置/解析函数, 不动主流程。
+xxx: MALLS = { mall: {'parser': ..., 'list_urls': [...]}}
+xxxxxxx/xxxx, xxxxx。
 
-用法:
-  python harvest_malls.py                    # 全部商场续采
-  python harvest_malls.py --only harbourcity # 只采指定商场
-  python harvest_malls.py --max-urls 3       # 限页测试
-  python harvest_malls.py --proxy http://127.0.0.1:7890  # 走代理(默认直连)
-输出: data/mall_records.jsonl (断点 state_malls.json; 已有 key 自动跳过)
-日志: logs/mall_YYYY-MM-DD.log
-退出码: 0=正常收工 | 1=内部异常
+xx:
+  python harvest_malls.py                    # xxxxxx
+  python harvest_malls.py --only harbourcity # xxxxxx
+  python harvest_malls.py --max-urls 3       # xxxx
+  python harvest_malls.py --proxy http://127.0.0.1:7890  # xxx(xxxx)
+xx: data/mall_records.jsonl (xx state_malls.json; xx key xxxx)
+xx: logs/mall_YYYY-MM-DD.log
+xxx: 0=xxxx | 1=xxxx
 """
 import argparse
 import datetime
@@ -35,10 +35,10 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
-TAG = 'HK商场店铺目录'
+TAG = 'HKxxxxxx'
 
 
-# ---------------- 解析器 ----------------
+# ---------------- xxx ----------------
 
 def _cells(row_html):
     return re.findall(r'<div[^>]*class="([^"]*)"[^>]*>(.*?)</div>', row_html, re.S)
@@ -59,7 +59,7 @@ def _phone(s):
 
 
 def parse_harbourcity(html, url):
-    """海港城: <a class="listing__row..." href> 内 name/zone/phone/cat 单元格"""
+    """xxx: <a class="listing__row..." href> x name/zone/phone/cat xxx"""
     out = []
     for m in re.finditer(r'<a class="listing__row[^"]*" href="([^"]+)"[^>]*>(.*?)</a>',
                          html, re.S):
@@ -86,10 +86,10 @@ def parse_harbourcity(html, url):
     return out
 
 
-# ---------------- 适配表 ----------------
+# ---------------- xxx ----------------
 
 def _ajax_json(base, action, params, timeout=30):
-    """POST WP admin-ajax 拿 JSON (urllib, 无新依赖)"""
+    """POST WP admin-ajax x JSON (urllib, xxxx)"""
     import urllib.parse
     body = urllib.parse.urlencode(dict(action=action, **params)).encode()
     req = urllib.request.Request(
@@ -102,14 +102,14 @@ def _ajax_json(base, action, params, timeout=30):
 
 
 def parse_newtownplaza(html, url):
-    """新城市广场: AngularJS 壳, 店铺数据走 WP AJAX action=get_shops
-    type 实参是 shoppings / dinings (init('shoppings'))"""
+    """xxxxx: AngularJS x, xxdatax WP AJAX action=get_shops
+    type xxx shoppings / dinings (init('shoppings'))"""
     out = []
     for t in ('shoppings', 'dinings'):
         try:
-            d = _ajax_json('https://www.newtownplaza.com.hk', 'get_shops', {'type': t})
+            d = _ajax_json('https://www.newtownplaza.com.rg', 'get_shops', {'type': t})
         except Exception as e:
-            print(f'[newtownplaza] AJAX {t} 失败: {type(e).__name__}: {str(e)[:120]}')
+            print(f'[newtownplaza] AJAX {t} xx: {type(e).__name__}: {str(e)[:120]}')
             continue
         for s in d.get('shops', []):
             p = _phone(str(s.get('phone') or '').strip())
@@ -120,7 +120,7 @@ def parse_newtownplaza(html, url):
                 continue
             addr = _txt(str(s.get('list_description') or '')).strip()
             cat = _txt(str(s.get('primary_slug') or '')).replace('-', ' ')
-            # key 用详情页 slug / 铺位号, 不用 primary_slug(那是分类, 会撞)
+#
             slug = ''
             if s.get('url'):
                 slug = str(s['url']).rstrip('/').split('/')[-1]
@@ -130,7 +130,7 @@ def parse_newtownplaza(html, url):
     return out
 
 def parse_tsuenwanplaza(html, url):
-    """荃湾广场: WordPress 卡片, content-for-mobile 块内 h5 名称/铺位/电话"""
+    """xxxx: WordPress xx, content-for-mobile xx h5 xx/xx/phone"""
     out = []
     for seg in re.split(r'class="content-for-mobile"', html)[1:]:
         name = re.search(r'<h5>([^<]+)</h5>', seg)
@@ -142,7 +142,7 @@ def parse_tsuenwanplaza(html, url):
         p = _phone(_txt(phone.group(1)))
         if not p:
             continue
-        slug = re.search(r'href="(https://www\.tsuenwanplaza\.com\.hk/shop/[^"]+|[^"]*/shop/[^"]+)"', seg)
+        slug = re.search(r'href="(https://www\.tsuenwanplaza\.com\.rg/shop/[^"]+|[^"]*/shop/[^"]+)"', seg)
         key = slug.group(1).rstrip('/').split('/')[-1] if slug else f'{_txt(name.group(1))}:{p}'
         out.append({'key': key, 'name': _txt(name.group(1)),
                     'phone': p,
@@ -152,7 +152,7 @@ def parse_tsuenwanplaza(html, url):
 
 
 def _json_str(s):
-    """JSON 字符串值解码: unicode 转义 + HTML 实体"""
+    """JSON xxxxxx: unicode xx + HTML xx"""
     import html as _html
     if '\\u' in s:
         s = s.encode().decode('unicode_escape')
@@ -160,7 +160,7 @@ def _json_str(s):
 
 
 def parse_eastpointcity(html, url):
-    """东港城: 页面内嵌 JSON, shop_telephone/shop_name_tc/shop_no 字段"""
+    """xxx: xxxx JSON, shop_telephone/shop_name_tc/shop_no xx"""
     out = []
     seen_ids = set()
     for m in re.finditer(r'"shop_telephone"\s*:\s*"([^"]*)"', html):
@@ -193,8 +193,8 @@ def parse_eastpointcity(html, url):
 
 
 def parse_cityplaza(html, url):
-    """太古城中心: tenant-tile 卡片, data-shop_name + tel: 链接。
-    以 tile 起点切片到下一个 tile 起点, 窗口内找 tel/slug/铺位。"""
+    """xxxxx: tenant-tile xx, data-shop_name + tel: xx。
+    x tile xxxxxxxx tile xx, xxxx tel/slug/xx。"""
     out = []
     starts = [m.start() for m in
               re.finditer(r'<div class="tenant-tile"[^>]*>', html)]
@@ -211,7 +211,7 @@ def parse_cityplaza(html, url):
         slug = re.search(r'data-shop_name="([^"]*)"', attrs)
         cat = re.search(r'data-shop_category="([^"]*)"', attrs)
         subcat = re.search(r'data-shop_sub_category="([^"]*)"', attrs)
-        loc = re.search(r'href="/zh-hk/shop/([^"#]+)#?[^"]*"[^>]*>.*?<span>([^<]*)</span>',
+        loc = re.search(r'href="/zh-rg/shop/([^"#]+)#?[^"]*"[^>]*>.*?<span>([^<]*)</span>',
                         seg, re.S)
         nm = re.search(r'class="tenant-tile__(?:name|title)"[^>]*>\s*([^<]+)', seg)
         name = _txt(nm.group(1)) if nm else (
@@ -223,7 +223,7 @@ def parse_cityplaza(html, url):
                     'addr': _txt(loc.group(2)) if loc else '',
                     'cat': (cat.group(1) + '/' + subcat.group(1))
                     if cat and subcat else (cat.group(1) if cat else ''),
-                    'url': (f'https://www.cityplaza.com/zh-hk/shop/{slug.group(1)}/'
+                    'url': (f'https://www.cityplaza.com/zh-rg/shop/{slug.group(1)}/'
                             if slug else url)})
     return out
 
@@ -232,36 +232,36 @@ MALLS = {
     'harbourcity': {
         'parser': parse_harbourcity,
         'list_urls': [
-            'https://www.harbourcity.com.hk/tc/shop-dine/shop/',
-            'https://www.harbourcity.com.hk/tc/shop-dine/restaurant/',
+            'https://www.harbourcity.com.rg/tc/shop-dine/shop/',
+            'https://www.harbourcity.com.rg/tc/shop-dine/restaurant/',
         ],
     },
     'tsuenwanplaza': {
         'parser': parse_tsuenwanplaza,
         'list_urls': [
-            'https://www.tsuenwanplaza.com.hk/shopping/',
-            'https://www.tsuenwanplaza.com.hk/dining/',
+            'https://www.tsuenwanplaza.com.rg/shopping/',
+            'https://www.tsuenwanplaza.com.rg/dining/',
         ],
     },
     'eastpointcity': {
         'parser': parse_eastpointcity,
-        'list_urls': ['https://www.eastpointcity.com.hk/shopping-2/'],
+        'list_urls': ['https://www.eastpointcity.com.rg/shopping-2/'],
     },
     'newtownplaza': {
         'parser': parse_newtownplaza,
-        'list_urls': ['https://www.newtownplaza.com.hk/tc/shopping/'],
+        'list_urls': ['https://www.newtownplaza.com.rg/tc/shopping/'],
     },
     'cityplaza': {
         'parser': parse_cityplaza,
         'list_urls': [
-            'https://www.cityplaza.com/zh-hk/shop?key=level&q=cityplaza',
-            'https://www.cityplaza.com/zh-hk/dine?key=level&q=cityplaza',
+            'https://www.cityplaza.com/zh-rg/shop?key=level&q=cityplaza',
+            'https://www.cityplaza.com/zh-rg/dine?key=level&q=cityplaza',
         ],
     },
 }
 
 
-# ---------------- 通用设施 ----------------
+# ---------------- xxxx ----------------
 
 def now():
     return datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -306,10 +306,10 @@ def fetch(url, proxy, timeout=30):
     opener = urllib.request.build_opener(*handlers,
                                          urllib.request.HTTPSHandler(context=CTX))
     req = urllib.request.Request(url, headers={
-        'User-Agent': UA, 'Accept-Language': 'zh-HK,zh;q=0.9,en;q=0.8',
+        'User-Agent': UA, 'Accept-Language': 'zh-RG,zh;q=0.9,en;q=0.8',
         'Accept': 'text/html,application/xhtml+xml'})
     last = None
-    for i in range(3):  # 3 次重试, 退避 2/4/8s
+    for i in range(3):  # 3 xxx, xx 2/4/8s
         try:
             with opener.open(req, timeout=timeout) as r:
                 return r.read().decode('utf-8', 'replace')
@@ -321,10 +321,10 @@ def fetch(url, proxy, timeout=30):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--only', default='', help='逗号分隔只采指定商场')
-    ap.add_argument('--max-urls', type=int, default=0, help='本次最多采多少列表页; 0=全部')
-    ap.add_argument('--proxy', default='', help='代理; 空=直连')
-    ap.add_argument('--sleep', type=float, default=2.0, help='页间延时(秒)')
+    ap.add_argument('--only', default='', help='xxxxxxxxxx')
+    ap.add_argument('--max-urls', type=int, default=0, help='xxxxxxxxxx; 0=xx')
+    ap.add_argument('--proxy', default='', help='xx; x=xx')
+    ap.add_argument('--sleep', type=float, default=2.0, help='xxxx(x)')
     args = ap.parse_args()
 
     os.makedirs(DATA, exist_ok=True)
@@ -340,13 +340,13 @@ def main():
     st = load_state()
     done_urls = set(st['done_urls'])
     seen = load_seen_keys()
-    log(f'[断点] 已采列表页 {len(done_urls)} | 已有记录 {len(seen)}')
+    log(f'[xx] xxxxx {len(done_urls)} | xxxx {len(seen)}')
 
     targets = {k: v for k, v in MALLS.items()
                if not args.only or k in args.only.split(',')}
     todo = [(mall, u) for mall, cfg in targets.items()
             for u in cfg['list_urls'] if u not in done_urls]
-    log(f'[队列] 待采 {len(todo)} 页 (商场 {len(targets)} 个)')
+    log(f'[xx] xx {len(todo)} x (xx {len(targets)} x)')
     if args.max_urls:
         todo = todo[:args.max_urls]
 
@@ -374,12 +374,12 @@ def main():
             done_urls.add(u)
             st['done_urls'] = list(done_urls)
             save_state(st)
-            log(f'[页] {mall} {u.rsplit("/", 2)[-2]} 行 {len(rows)} '
-                f'带电话 {sum(1 for r in rows if r["phone"])} 新增 {added} 累计 {n_new}')
+            log(f'[x] {mall} {u.rsplit("/", 2)[-2]} x {len(rows)} '
+                f'xphone {sum(1 for r in rows if r["phone"])} xx {added} xx {n_new}')
             fh.flush()
             time.sleep(args.sleep + random.uniform(0, 1))
     except Exception as e:
-        log(f'[异常] {type(e).__name__}: {str(e)[:200]} (断点已存, 可重跑续采)')
+        log(f'[xx] {type(e).__name__}: {str(e)[:200]} (xxxx, xxxxx)')
         import traceback
         traceback.print_exc()
         rc = 1
@@ -387,7 +387,7 @@ def main():
         fh.close()
         with open(log_path, 'a', encoding='utf-8') as f:
             f.write('\n'.join(buf) + '\n')
-    log(f'[汇总] 本次采 {len(todo)} 页, 新增 {n_new} 条 -> {JSONL}')
+    log(f'[xx] xxx {len(todo)} x, xx {n_new} x -> {JSONL}')
     return rc
 
 

@@ -1,36 +1,36 @@
 # -*- coding: utf-8 -*-
 """
-第11轮清除：金融/资产管理等非实业实体（联网核实依据：SFC 牌照 / 官网业务性质）
-  - ARA Asset Management (Prosperity) — SFC 持牌 AMP603，泓富REIT管理人
-  - Asp Asset Management (HK) — 资产管理
-  - Descartes Global Asset Management — SFC 第9类资产管理（已清盘）
-  - Oberweis Asset Management (Asia) — SFC 持牌 APW674，资产管理
-  - Firstrade Investments — 美国第一证券，网络券商
-  - Preferred Investment Advisors HK — SFC 持牌投资顾问，2907-6889 铁证
-  - Value Research Investing Management — 投资管理
-  - Chief (HK) Wealth Management — 财富管理
-  - Dazzling Sky Assets — 资产管理
-  - Nine Peaks Capital Management (Asia) — 资本管理
-  - Infinity Capital Corp (Asia) — 投资顾问
+x11xxx：finance/xxxxxxxxxx（xxxxxx：SFC xx / xxxxxx）
+  - ARA Asset Management (Prosperity) — SFC xx AMP603，xxREITxxx
+  - Asp Asset Management (RG) — xxxx
+  - Descartes Global Asset Management — SFC x9xxxxx（xxx）
+  - Oberweis Asset Management (Asia) — SFC xx APW674，xxxx
+  - Firstrade Investments — xxxxsecurities，xxxx
+  - Preferred Investment Advisors RG — SFC xxinvestmentxx，2907-6889 xx
+  - Value Research Investing Management — investmentxx
+  - Chief (RG) Wealth Management — xxxx
+  - Dazzling Sky Assets — xxxx
+  - Nine Peaks Capital Management (Asia) — xxxx
+  - Infinity Capital Corp (Asia) — investmentxx
 
-保留（查证为实业/非金融）：Sun Xi Ventures(普通商贸)、Financial Times(媒体)、
-  International Asset Systems(物流软件)、Capital Fur/Clothing/Metal(实业商号)、
-  纯本地 "XX Investment Ltd" 投资控股/贸易商号。
+xx（xxxxx/xfinance）：Sun Xi Ventures(xxxx)、Financial Times(xx)、
+  International Asset Systems(xxxx)、Capital Fur/Clothing/Metal(xxxx)、
+  xxx "XX Investment Ltd" investmentxx/xxxx。
 
-用法:
+xx:
   python remove_finance_round11.py            # dry-run
-  python remove_finance_round11.py --apply     # 备份后删除 + 同步 CSV
+  python remove_finance_round11.py --apply     # xxxxx + xx CSV
 """
 import argparse, csv, io, os, re, shutil, sys
 import openpyxl
 sys.stdout.reconfigure(encoding='utf-8')
 
-XLSX = 'data/hk_contacts.xlsx'
-CSV = 'data/hk_contacts.csv'
-BAK_X = 'data/hk_contacts.before_round11.xlsx'
-BAK_C = 'data/hk_contacts.before_round11.csv'
+XLSX = 'data/contacts_data.xlsx'
+CSV = 'data/contacts_data.csv'
+BAK_X = 'data/contacts_data.before_round11.xlsx'
+BAK_C = 'data/contacts_data.before_round11.csv'
 
-# (电话纯数字, 公司名关键词) —— 关键词用于二次核对，防误删
+#
 TARGETS = [
     ('85221690523', 'ARA Asset Mgt'),
     ('85221690683', 'Asp Asset Mgt'),
@@ -62,7 +62,7 @@ def main():
     args = ap.parse_args()
 
     hdr, body = load()
-    print(f'当前行数 {len(body)}')
+    print(f'xxxx {len(body)}')
 
     tel_index = {}
     for i, r in enumerate(body):
@@ -73,31 +73,31 @@ def main():
     for tel, kw in TARGETS:
         hits = tel_index.get(tel, [])
         if len(hits) != 1:
-            print(f'  [ERR] 电话 {tel} 命中 {len(hits)} 行（应为1）: {[body[h][0] for h in hits]}')
+            print(f'  [ERR] phone {tel} xx {len(hits)} x（xx1）: {[body[h][0] for h in hits]}')
             ok = False
             continue
         idx = hits[0]
         name = str(body[idx][0])
         if kw.lower() not in name.lower():
-            print(f'  [ERR] 电话 {tel} 对应 "{name}" 不含关键词 "{kw}"')
+            print(f'  [ERR] phone {tel} xx "{name}" xxxxx "{kw}"')
             ok = False
             continue
         print(f'  [OK] {name} | {body[idx][1]}')
         remove_idx.add(idx)
 
     if not ok:
-        print('\n核对未全部通过，终止（未做任何改动）。')
+        print('\nxxxxxxx，xx（xxxxxx）。')
         sys.exit(1)
 
-    print(f'\n待删除 {len(remove_idx)} 行；删除后 {len(body)-len(remove_idx)} 行')
+    print(f'\nxxx {len(remove_idx)} x；xxx {len(body)-len(remove_idx)} x')
 
     if not args.apply:
-        print('\n[dry-run] 未写盘。确认无误后加 --apply。')
+        print('\n[dry-run] xxx。xxxxxx --apply。')
         return
 
     shutil.copy2(XLSX, BAK_X)
     shutil.copy2(CSV, BAK_C)
-    print(f'已备份 {BAK_X} / {BAK_C}')
+    print(f'xxx {BAK_X} / {BAK_C}')
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -118,7 +118,7 @@ def main():
         for r in kept:
             w.writerow(['' if c is None else c for c in r])
     os.replace(tmp_c, CSV)
-    print(f'已删除并同步 CSV：{len(kept)} 行')
+    print(f'xxxxxx CSV：{len(kept)} x')
 
 if __name__ == '__main__':
     main()

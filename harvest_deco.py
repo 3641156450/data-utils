@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""裝修佬 HKDecoman 公司库采集器 (2026-11-28 新源, 探针模式)。
-列表页 /company 发现公司 ID, 详情页 /company/{id} 解析公司名/电话。
-电话栏为 SSR 偶发字段(风控时为空), 空页记占位推进断点不重抓。
+"""xxx HKDecoman companyxxxx (2026-11-28 xsource, xxxx)。
+xxx /company xxcompany ID, xxx /company/{id} xxcompanyx/phone。
+phonexx SSR xxxx(xxxxx), xxxxxxxxxxxx。
 
-用法:
-  python harvest_deco.py --limit 30      # 每日任务: 推进 N 个新 ID
-  python harvest_deco.py --limit 0       # 不限
-输出: data/deco_records.jsonl (带电话) + state_deco.json (占位/断点)
-代理: --proxy 走 http://127.0.0.1:7890
+xx:
+  python harvest_deco.py --limit 30      # xxxx: xx N xx ID
+  python harvest_deco.py --limit 0       # xx
+xx: data/deco_records.jsonl (xphone) + state_deco.json (xx/xx)
+xx: --proxy x http://127.0.0.1:7890
 """
 import argparse
 import json
@@ -29,9 +29,9 @@ try:
 except ImportError:
     creq = None
 
-TEL_RE = re.compile(r'電話</div>\s*<div[^>]*>([23569]\d{7})<')
+TEL_RE = re.compile(r'phone</div>\s*<div[^>]*>([23569]\d{7})<')
 NAME_RE = re.compile(r'company-name[^>]*>\s*<a[^>]*>([^<]{2,60})<')
-ADDR_RE = re.compile(r'地址</div>\s*<div[^>]*>([^<]{4,120})<')
+ADDR_RE = re.compile(r'xx</div>\s*<div[^>]*>([^<]{4,120})<')
 
 
 def load_state():
@@ -62,7 +62,7 @@ def fetch(sess, url):
 
 
 def discover_ids(sess):
-    """从列表页(含翻页 seed: 热门区/精选区)发现公司 ID"""
+    """xxxx(xxx seed: xxx/xxx)xxcompany ID"""
     html = fetch(sess, LIST_URL)
     if not html:
         return []
@@ -77,12 +77,12 @@ def parse_detail(html, url):
         return None
     return {'url': url, 'name': name.group(1).strip(), 'phone': tel.group(1),
             'addr': addr.group(1).strip() if addr else '',
-            'source': '裝修佬 HKDecoman 公司库'}
+            'source': 'xxx HKDecoman companyx'}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--limit', type=int, default=30, help='本次推进的详情页数, 0=不限')
+    ap.add_argument('--limit', type=int, default=30, help='xxxxxxxxx, 0=xx')
     ap.add_argument('--proxy', action='store_true', default=True)
     ap.add_argument('--sleep', type=float, default=2.0)
     a = ap.parse_args()
@@ -96,9 +96,9 @@ def main():
 
     ids = discover_ids(sess)
     if not ids:
-        print('[deco] 列表页不可达, 退出码 1')
+        print('[deco] xxxxxx, xxx 1')
         return 1
-    # 新 ID = 列表页见过但从未抓过详情; 不足时从已知最大 ID+1 顺推补齐
+#
     fresh = [i for i in ids if i not in seen]
     for i in fresh:
         seen.add(i)
@@ -114,7 +114,7 @@ def main():
     if a.limit:
         todo = todo[:a.limit]
     if not todo:
-        print('[deco] 无新 ID 可推进(列表未更新)')
+        print('[deco] xx ID xxx(xxxxx)')
         return 0
 
     n_ph = 0
@@ -141,7 +141,7 @@ def main():
         time.sleep(a.sleep)
     st['done_ids'] = sorted(done)
     save_state(st)
-    print(f'[deco] 推进 {len(todo)} | 电话 {n_ph} | 空栏/占位 {n_empty} | 失败 {n_fail}')
+    print(f'[deco] xx {len(todo)} | phone {n_ph} | xx/xx {n_empty} | xx {n_fail}')
     return 0
 
 

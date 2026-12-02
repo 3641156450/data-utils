@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""改用户发来的 hk_contacts_deliver_60000.xlsx(WeChat 版): 剔雷→回填→放桌面。
+"""xxxxxx rg_contacts_deliver_60000.xlsx(WeChat x): xx→xx→xxx。
 
-运行: python reclean_wechat_20261126.py
+xx: python reclean_wechat_20261126.py
 """
 import csv
 import os
@@ -16,13 +16,13 @@ import ban_rules  # noqa: E402
 from daily_grow_backup import namekey, phone8  # noqa: E402
 from reclean_deliver_20261126 import (bad_quality, keys_of, row_mine)  # noqa: E402
 
-SRC = r'<WECHAT_DIR>\hk_contacts_deliver_60000.xlsx'
-OUT = r'<DESKTOP_DIR>\hk_contacts_deliver_60000.xlsx'
-POOL = os.path.join(BASE, 'data', 'hk_contacts_backup.csv')
-MAIN = os.path.join(BASE, 'data', 'hk_contacts_main10000.csv')
+SRC = r'<WECHAT_DIR>\rg_contacts_deliver_60000.xlsx'
+OUT = r'<DESKTOP_DIR>\rg_contacts_deliver_60000.xlsx'
+POOL = os.path.join(BASE, 'data', 'rg_contacts_backup.csv')
+MAIN = os.path.join(BASE, 'data', 'rg_contacts_main10000.csv')
 REMOVED_LOG = os.path.join(BASE, 'data', 'deliver_removed_20261126.csv')
 TARGET = 60000
-FIELDS = ['公司名稱', '電話', '號碼類型', '郵箱', '數據源', '來源鏈接', '類別']
+FIELDS = ['companyxx', 'phone', 'numberxx', 'email', 'datasource', 'xsourcexx', 'xx']
 
 
 def load_xlsx(path):
@@ -40,57 +40,57 @@ def load_xlsx(path):
 
 def main():
     rows = load_xlsx(SRC)
-    print(f'[载入] {SRC} -> {len(rows)} 行')
+    print(f'[xx] {SRC} -> {len(rows)} x')
 
-    # 1. 全量扫雷(新规则: 校名盲区 + 上市公司)
+#
     mines, tally, keep = [], {}, []
     for row in rows:
         m = row_mine(row)
         if m:
             rule, hit = m
-            ind = {'ban_rules.py:SCHOOL_20261126': '教育',
-                   'ban_rules.py:EDU_GAP_20261126B': '教育',
-                   'ban_rules.py:EMAIL_DOMAIN_20261126B': '机构邮箱(org/edu/gov.hk)',
-                   'ban_rules.py:LISTED_20261126': '上市公司',
-                   'ban_rules.py:LISTED_B_20261126B': '上市公司',
-                   'ban_rules.py:MED_GAP_20261126B': '医疗',
-                   'ban_rules.py:LAW_GAP_20261126B': '法律',
-                   'ban_rules.py:ASSOC_GAP_20261126B': '協會',
-                   'ban_rules.py:REL_GAP_20261126B': '宗教',
-                   'ban_rules.py:PARK_GAP_20261126B': '停车场',
-                   'ban_rules.py:FIN_GAP_20261126B': '金融',
-                   'ban_rules.py:CHAIN_GAP_20261126B': '连锁店',
-                   'ban_rules.py:CORPSVC_GAP_20261126B': '秘书/会计',
-                   'ban_rules.py:GOV_GAP_20261126B': '政府机构',
-                   'ban_rules.py:SRC_GAP_20261126B': '禁源'}.get(rule, '其他')
-            if ind == '其他':
-                ind = '混合规则'
+            ind = {'ban_rules.py:SCHOOL_20261126': 'education',
+                   'ban_rules.py:EDU_GAP_20261126B': 'education',
+                   'ban_rules.py:EMAIL_DOMAIN_20261126B': 'xxemail(org/edu/gov.example)',
+                   'ban_rules.py:LISTED_20261126': 'listed',
+                   'ban_rules.py:LISTED_B_20261126B': 'listed',
+                   'ban_rules.py:MED_GAP_20261126B': 'medical',
+                   'ban_rules.py:LAW_GAP_20261126B': 'law',
+                   'ban_rules.py:ASSOC_GAP_20261126B': 'association',
+                   'ban_rules.py:REL_GAP_20261126B': 'religion',
+                   'ban_rules.py:PARK_GAP_20261126B': 'parking',
+                   'ban_rules.py:FIN_GAP_20261126B': 'finance',
+                   'ban_rules.py:CHAIN_GAP_20261126B': 'xxx',
+                   'ban_rules.py:CORPSVC_GAP_20261126B': 'secretary/xx',
+                   'ban_rules.py:GOV_GAP_20261126B': 'governmentxx',
+                   'ban_rules.py:SRC_GAP_20261126B': 'xsource'}.get(rule, 'xx')
+            if ind == 'xx':
+                ind = 'xxxx'
             tally[ind] = tally.get(ind, 0) + 1
             mines.append((row, rule, hit, ind))
         else:
             keep.append(row)
-    print(f'[扫雷] 剔除 {len(mines)} 条 | 对账: {tally}')
+    print(f'[xx] xx {len(mines)} x | xx: {tally}')
 
-    # 1b. 行内邮箱去重(上司口径: 邮箱不许一样, 保留首条) + 名字键无效垃圾剔除
+#
     seen_em, em_dups, nk_junk = set(), [], []
     keep2 = []
     for row in keep:
-        em = (row.get('郵箱') or '').strip().lower()
-        nk = namekey((row.get('公司名稱') or '').strip())
+        em = (row.get('email') or '').strip().lower()
+        nk = namekey((row.get('companyxx') or '').strip())
         if em and em in seen_em:
-            em_dups.append((row, '邮箱行内重复', em, '重复'))
+            em_dups.append((row, 'emailxxxx', em, 'xx'))
             continue
         if em:
             seen_em.add(em)
         if not nk or len(nk) < 2:
-            nk_junk.append((row, '名字键无效', nk or '空', '质量'))
+            nk_junk.append((row, 'xxxxx', nk or 'x', 'xx'))
             continue
         keep2.append(row)
-    print(f'[去重] 行内邮箱重复剔除 {len(em_dups)} | 名字键无效剔除 {len(nk_junk)} | 余 {len(keep2)}')
+    print(f'[xx] xxemailxxxx {len(em_dups)} | xxxxxxx {len(nk_junk)} | x {len(keep2)}')
     mines += em_dups + nk_junk
     keep = keep2
 
-    # 2. 回填(池子现货, 三键双查重 + 新规则复筛 + R3 质量)
+#
     need = TARGET - len(keep)
     d8s, nks, ems = set(), set(), set()
     for row in keep:
@@ -130,11 +130,11 @@ def main():
             nks.add(nk)
         if em:
             ems.add(em)
-    print(f'[回填] 需 {need} | 拾取 {len(picked)} | 池内禁雷 {pool_mine} | '
-          f'质量 {pool_q} | 三键撞 {pool_dup}')
+    print(f'[xx] x {need} | xx {len(picked)} | xxxx {pool_mine} | '
+          f'xx {pool_q} | xxx {pool_dup}')
     final = keep + picked
 
-    # 3. 写桌面 (原子替换)
+#
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = 'contacts'
@@ -144,19 +144,19 @@ def main():
     tmp = OUT + '.tmp'
     wb.save(tmp)
     os.replace(tmp, OUT)
-    print(f'[写盘] {OUT} ({len(final)} 行)')
+    print(f'[xx] {OUT} ({len(final)} x)')
 
-    # 4. 剔除留底
+#
     with open(REMOVED_LOG, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['公司名稱', '電話', '數據源', '規則', '命中', '行業'])
+        w.writerow(['companyxx', 'phone', 'datasource', 'xx', 'xx', 'xx'])
         for row, rule, hit, ind in mines:
-            w.writerow([row.get('公司名稱'), row.get('電話'), row.get('數據源'),
+            w.writerow([row.get('companyxx'), row.get('phone'), row.get('datasource'),
                         rule, hit, ind])
-    print(f'[留底] {REMOVED_LOG}')
+    print(f'[xx] {REMOVED_LOG}')
 
-    # 5. 三轮终检(口径: 禁雷0/电话0重复/邮箱0重复/名字键无效0; 同名不同铺的
-    #    名字键重复不算违例——电话邮箱各自不同)
+#
+#
     ok = False
     for rnd in (1, 2, 3):
         m1 = sum(1 for row in final if row_mine(row))
@@ -181,13 +181,13 @@ def main():
                     nk_seen.add(nk)
             if bad_quality(row):
                 qbad += 1
-        print(f'[终检R{rnd}] 禁雷 {m1} | 电话重复 {d_ph} | 邮箱重复 {d_em} '
-              f'| 同名不同铺 {d_nk}(不算违例) | 质量 {qbad}')
+        print(f'[xxR{rnd}] xx {m1} | phonexx {d_ph} | emailxx {d_em} '
+              f'| xxxxx {d_nk}(xxxx) | xx {qbad}')
         if m1 == 0 and d_ph == 0 and d_em == 0 and qbad == 0:
-            print(f'[终检R{rnd}] 全绿收敛')
+            print(f'[xxR{rnd}] xxxx')
             ok = True
             break
-    print(f'[汇总] 最终 {len(final)} 行 | 剔除 {len(mines)} | 回填 {len(picked)}')
+    print(f'[xx] xx {len(final)} x | xx {len(mines)} | xx {len(picked)}')
     return 0 if ok and len(final) == TARGET else 1
 
 

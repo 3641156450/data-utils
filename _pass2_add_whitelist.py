@@ -1,37 +1,37 @@
 # -*- coding: utf-8 -*-
-r"""第二遍补入白名单：人工逐条读过的明确本地实业 129 条。
-以本地餐饮小店为主（名字明确、无大牌风险），配少量工厂/五金/建材/维修。
-跳过所有拿不准/连锁/政府/含糊名。
+r"""xxxxxxxx：xxxxxxxxxxxxx 129 x。
+xxxxxxxxx（xxxx、xxxxx），xxxxx/xx/xx/xx。
+xxxxxxx/xx/government/xxx。
 """
 ADD_NAMES = [
-    # --- 本地餐饮小店（110 条，逐条读过，均为独立小店名）---
-    '骨煲皇火鍋世家','彩翠軒酒家','想來游去咖啡店','安哥火鍋','得龍越南菜館',
-    '有營雞餐廳','韓印紅한인홍','花園酒家','十二味貴陽牛肉粉','海皇快餐廳',
-    '表叔火鍋','新泉快餐店','椰小盅燉湯專門店','業昌鯪魚餅','珠江酒家',
-    '牛車水餐廳扒房','礦記生滾粥','開心泰國菜','金麗星酒家','湖南老家飯店',
-    '橋底大排檔','偉強咖啡奶茶','鳳皇居小菜館','蓮金泰國菜館','鵝之極品滷水店',
-    '均香餅家','金豪粉麵飯茶餐廳','四川重口味 (深水埗店)','金寶燒臘飯店','天天四季豬骨火鍋店',
-    '群記茶餐廳','窯雞王餐飲服務有限公司','綠林三記甜品','金寶燒味茶餐廳','品庭火鍋',
-    '添福小食','袋記粥店','泰蔣汗烤魚','火鍋煮場','川雙流烤全魚',
-    '珍品雞煲烤魚店','長發麵家','新金寶茶餐廳','合記茶餐廳','萬發海鮮菜館',
-    '肥肥小食','泰國小食','小蔡茶餐廳','龍運燒味','小泰飛泰國菜館',
-    '中央飯店','嵩記牛什','泰正 泰國菜','郴州魚粉','嘉美餅店',
-    '泰哥餐廳','新合和燒臘粉麵餐廳','泰象苑 Thai Elephant','源發咖啡廳','和昌快餐店',
-    '大四喜冰室','金長來泰國餐廳','興記燒臘飯店','澳門九記清湯腩王','尚御潮滷居',
-    '成都老碼頭火鍋','特式自助壽司店','肥福記餐廳小廚','流記海鮮','康樂茶餐廳',
-    '噹鮮壽司','肥佬火鍋肥佬火鍋','新合群茶餐廳','目黑壽司','二姐家鄉小食',
-    '金發燒臘家','十大碗粥麵專家','在乎茶餐廳','德發潮州飯店','金沙冰室',
-    '金泉茶餐廳','正記潮州牛什粉麵','一六粉麵家','美富雞煲','美富菜館海鮮蒸氣火鍋',
-    '鉅龍酒家','金兜記海鮮菜館','新友興茶餐廳','太子順濠火鍋','陵發潮州白粥',
-    '金泰子泰國餐廳','金記小食酸辣粉','來發館火鍋刺身點心專門店','月橋正宗越南湯粉','雲南第一旺紅米線',
-    '鴻運小食','英記茶餐廳','新良友快餐店','阿媽靚湯','培記茶餐廳',
-    # --- 工厂/五金/建材/维修（19 条，逐条读过）---
-    '進業印染有限公司','Po Tat Textile','彩雲飛紡織有限公司','星能工程公司',
-    '羿昇工藝工程公司','四通布廠','鎮南傢俬廠有限公司','偉記貨車運輸有限公司',
-    '音色天下汽車音響','協義興繡莊','永利溫氏電器行有限公司','京華洋服 King Wah Tailor Co.',
-    '東方製造廠有限公司','興光電器水喉公司','捷發製衣','堯記籐廠',
-    '力高彈簧','開記電動機械行','華富機械五金行',
-    # 补 10 条（同样逐条读过）
-    '錦昌棧燒臘','隨便坐車仔麵燒烤','新龍園麵家','強記小廚','興昌飯店',
-    '萬基餅店','合發茶餐廳','龍鳳燒臘飯店','深井陳記燒鵝茶餐廳','聯記麵家',
+    # --- xxxxxx（110 x，xxxx，xxxxxxx）---
+    'xxxxxxx','xxxxx','xxxxxxx','xxxx','xxxxxx',
+    'xxxxx','xxx한인홍','xxxx','xxxxxxxx','xxxxx',
+    'xxxx','xxxxx','xxxxxxxx','xxxxx','xxxx',
+    'xxxxxxx','xxxxx','xxxxx','xxxxx','xxxxxx',
+    'xxxxx','xxxxxx','xxxxxx','xxxxxx','xxxxxxx',
+    'xxxx','xxxxxxxx','xxxxx (xxxx)','xxxxxx','xxxxxxxxx',
+    'xxxxx','xxxxxxaffairsltdcompany','xxxxxx','xxxxxxx','xxxx',
+    'xxxx','xxxx','xxxxx','xxxx','xxxxxx',
+    'xxxxxxx','xxxx','xxxxxx','xxxxx','xxxxxx',
+    'xxxx','xxxx','xxxxx','xxxx','xxxxxxx',
+    'xxxx','xxxx','xx xxx','xxxx','xxxx',
+    'xxxx','xxxxxxxxx','xxx Thai Elephant','sourcexxxx','xxxxx',
+    'xxxxx','xxxxxxx','xxxxxx','xxxxxxxx','xxxxx',
+    'xxxxxxx','xxxxxxx','xxxxxxx','xxxx','xxxxx',
+    'xxxx','xxxxxxxx','xxxxxx','xxxx','xxxxxx',
+    'xxxxx','xxxxxxx','xxxxx','xxxxxx','xxxx',
+    'xxxxx','xxxxxxxx','xxxxx','xxxx','xxxxxxxxxx',
+    'xxxx','xxxxxxx','xxxxxx','xxxxxx','xxxxxx',
+    'xxxxxxx','xxxxxxx','xxxxxxxxxxxx','xxxxxxxx','xxxxxxxx',
+    'xxxx','xxxxx','xxxxxx','xxxx','xxxxx',
+    # --- xx/xx/xx/xx（19 x，xxxx）---
+    'xxxxltdcompany','Po Tat Textile','xxxxxltdcompany','xxxxcompany',
+    'xxxxxxcompany','xxxx','xxxxxltdcompany','xxxxxxltdcompany',
+    'xxxxxxxx','xxxxx','xxxxxxxltdcompany','xxxx King Wah Tailor Co.',
+    'xxmfgxltdcompany','xxxxxxcompany','xxxx','xxxx',
+    'xxxx','xxxxxxx','xxxxxxx',
+#
+    'xxxxx','xxxxxxxx','xxxxx','xxxx','xxxx',
+    'xxxx','xxxxx','xxxxxx','xxxxxxxxx','xxxx',
 ]

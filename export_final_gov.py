@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""导出最终1万条为 Excel/CSV(7列), 与旧交付格式一致。"""
+"""xxxx1xxx Excel/CSV(7x), xxxxxxxx。"""
 import json, csv, os
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
@@ -8,10 +8,10 @@ from openpyxl.utils import get_column_letter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(BASE + '/data/final_10000.json', encoding='utf-8'))
-cols = ['公司名稱', '電話', '號碼類型', '郵箱', '數據源', '來源鏈接', '類別']
+cols = ['companyxx', 'phone', 'numberxx', 'email', 'datasource', 'xsourcexx', 'xx']
 
 # CSV
-csv_path = os.path.join(BASE, 'data', 'hk_contacts_gov.csv')
+csv_path = os.path.join(BASE, 'data', 'rg_contacts_gov.csv')
 with open(csv_path, 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.DictWriter(f, fieldnames=cols, extrasaction='ignore')
     w.writeheader()
@@ -21,7 +21,7 @@ with open(csv_path, 'w', encoding='utf-8-sig', newline='') as f:
 # Excel
 wb = Workbook()
 ws = wb.active
-ws.title = '香港企业联系方式'
+ws.title = 'the regionenterprisecontact'
 ws.append(cols)
 head_fill = PatternFill('solid', fgColor='1F4E78')
 head_font = Font(color='FFFFFF', bold=True)
@@ -37,10 +37,10 @@ widths = [55, 18, 10, 20, 32, 60, 14]
 for i, w in enumerate(widths, 1):
     ws.column_dimensions[get_column_letter(i)].width = w
 ws.freeze_panes = 'A2'
-xlsx_path = os.path.join(BASE, 'data', 'hk_contacts_gov.xlsx')
+xlsx_path = os.path.join(BASE, 'data', 'rg_contacts_gov.xlsx')
 wb.save(xlsx_path)
 
-# 核对 Excel/CSV 一致
+#
 rows_csv = list(csv.reader(open(csv_path, encoding='utf-8-sig')))
 diff = 0
 for i, x in enumerate(d):
