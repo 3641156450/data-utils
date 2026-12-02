@@ -1,0 +1,158 @@
+crawl:
+  backoff_base: 1.5
+  delay_between_requests: 1.2
+  delay_jitter: 0.6
+  max_pages_per_query: 10
+  max_retries: 2
+  request_timeout: 12
+  resume: true
+  user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+    like Gecko) Chrome/122.0 Safari/537.36
+exclude_industry_keywords:
+- 医院
+- 医生
+- 診所
+- 诊所
+- 藥房
+- 药房
+- 醫療
+- 医疗
+- 牙醫
+- 牙医
+- 護士
+- 护士
+- 製藥
+- 制药
+- 體檢
+- 体检
+- 律師
+- 律师
+- 法律
+- 法庭
+- 立案
+- 法院
+- 司法
+- 學校
+- 学校
+- 教育
+- 大學
+- 大学
+- 學院
+- 学院
+- 幼稚園
+- 幼稚园
+- 培訓
+- 培训
+- 教堂
+- 教會
+- 教会
+- 寺廟
+- 寺庙
+- 宗教
+- 銀行
+- 银行
+- 金融
+- 保險
+- 保险
+- 證券
+- 证券
+- 投資
+- 投资
+- 基金
+- 信貸
+- 信贷
+- 財務公司
+- 财务公司
+- 理財
+- 理财
+- 會計師
+- 会计师
+- 秘書
+- 秘书
+- 註冊秘書
+- 注册秘书
+- 上市公司
+- 控股有限公司
+- 集團有限公司
+- 集团有限公司
+- 政府
+- 立法會
+- 立法会
+- 議員
+- 议员
+- 辦事處
+- 办事处
+- 民政
+- 警務
+- 警务
+- 税務局
+- 税务局
+- 入境處
+- 入境处
+- 衛生署
+- 卫生署
+- 運輸署
+- 运输署
+exclude_source_domains:
+- google.com/maps
+- google.com.hk/maps
+- yp.com.hk
+- hkdir.com.hk
+- mihuiii.com
+- openrice.com
+- bbb.gov.hk
+- emsd.gov.hk
+- data.gov.hk
+- fisca.org.hk
+- hkfemc.org
+- wastereduction.gov.hk
+- hksme.org
+- cr.gov.hk
+- tianyancha.com
+- shuidi.cn
+- qcc.com
+- aiqicha.baidu.com
+- zhuanqicha.com
+- kanzhun.com
+runtime:
+  base_dir: data
+  extracted_file: data/extracted.jsonl
+  log_file: data/run.log
+  log_level: INFO
+  output_csv: data/hk_contacts.csv
+  output_xlsx: data/hk_contacts.xlsx
+  raw_dir: data/raw
+  state_file: data/state.json
+  write_xlsx: true
+sources:
+- enabled: false
+  follow_landing: true
+  max_landing_per_query: 8
+  name: search_360
+  query_template: 香港 {industry} 有限公司 電話
+  type: search_360
+- enabled: true
+  name: demo_local
+  path: sample_input.html
+  selectors:
+    card: .company
+    company: .company-name
+    email: .email
+    phone: .phone
+  type: local_html
+target_industries:
+- 五金製造
+- 機械設備
+- 電子元件
+- 塑膠製品
+- 印刷包裝
+- 紡織製衣
+- 食品製造
+- 建材
+- 汽配
+- 燈飾
+- 玩具
+- 傢俬
+- 金屬製品
+- 化工
+- 物流運輸

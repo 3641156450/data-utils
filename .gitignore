@@ -1,0 +1,15 @@
+# 数据、备份、断点、日志一律不入库
+data/
+backup/
+logs/
+__pycache__/
+*.pyc
+*.log
+state_*.json
+# 交付件与候选数据
+*.xlsx
+*.csv
+交付候选_*
+rescreen_kept_*
+rescreen_removed_*
+kompass_sm_activity.txt

@@ -1,0 +1,232 @@
+# ===== 香港中小企业公开联系方式采集工具 - 配置文件（HR 试工要求版） =====
+# 数据源与排除项严格对齐 HR 三张截图。
+
+runtime:
+  base_dir: data
+  raw_dir: data/raw
+  extracted_file: data/extracted.jsonl
+  state_file: data/state.json
+  output_csv: data/hk_contacts.csv
+  output_xlsx: data/hk_contacts.xlsx
+  write_xlsx: true
+  log_level: INFO
+  log_file: data/run.log
+
+crawl:
+  request_timeout: 4               # yelo 正常响应 1~2s；错误页超时快速失败
+  max_retries: 3                   # 间歇错误页多给几次重试
+  backoff_base: 2.0                # 退避 2s/4s/8s，撞错误页后歇久点再试
+  delay_between_requests: 1.2      # 红线要求 >=1s，单 IP 低频
+  delay_jitter: 0.5
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+  resume: true
+  max_pages_per_query: 10          # 每个行业关键词最多翻几页
+  # 代理池（失败快切）：直连连续失败时自动切代理重试。本机 mihomo 端口 7890。
+  # 实测 yelo.hk 对所有代理出口均 403，只能直连；此处保留通用能力但默认关闭。
+  proxy_enabled: false
+  proxy_url: "http://127.0.0.1:7890"
+  direct_fail_threshold: 2         # 直连连续失败 N 次后，本轮剩余请求走代理
+  # 403 封禁自动恢复：yelo 单 IP 每约 800 家临时封禁，识别 403 后全局休眠等待解封
+  ban_cooldown_seconds: 180        # 检测到 403 后休眠秒数（实测休息后即解封，给 3 分钟余量）
+  ban_max_cycles: 30               # 最多经历多少轮封禁-恢复，防止无限等
+
+# ===== HR 排除网站：落地页 URL 命中任一域名即整条丢弃（不结算） =====
+exclude_source_domains:
+  - google.com/maps
+  - google.com.hk/maps
+  - yp.com.hk            # 香港黄页
+  - hkdir.com.hk         # 香港工商企业名录
+  - mihuiii.com          # 香港工商企业名录
+  - openrice.com
+  - bbb.gov.hk           # 屋宇署注册承建商名册
+  - emsd.gov.hk          # 机电工程署注册名册
+  - data.gov.hk          # 政府开放数据各名册
+  - fisca.org.hk         # 消防处 FISCA 会员名录
+  - hkfemc.org           # 电商联会会员名录
+  - wastereduction.gov.hk # 环保署收集商回收商名录
+  - hksme.org            # 香港中小企联合会
+  - cr.gov.hk            # 公司注册处
+  - tianyancha.com       # 企业信息聚合站：电话多为大陆号，质量不达标
+  - shuidi.cn            # 水滴信用
+  - qcc.com              # 企查查
+  - aiqicha.baidu.com
+  - zhuanqicha.com       # 专企查
+  - kanzhun.com
+  # 黄页/B2B 聚合站：数据多为平台虚拟转接号，非实业真实直线，不结算
+  - huangye88.com        # 黄页88
+  - mingluji.com         # 名录吧
+  - chaomiw.com          # 超密网
+  - jc35.com
+  - china.cn             # 中国企业网
+  - likuso.com
+  - b2b.huangye88.com
+  - 114.cn
+  - atobo.cn
+  - 1688.com
+  - made-in-china.com    # 大陆B2B平台，香港实业直联极少
+
+# ===== HR 排除行业：公司名/摘要命中即丢弃 =====
+exclude_industry_keywords:
+  # 医疗
+  - 医院
+  - 医生
+  - 診所
+  - 诊所
+  - 藥房
+  - 药房
+  - 醫療
+  - 医疗
+  - 牙醫
+  - 牙医
+  - 護士
+  - 护士
+  - 製藥
+  - 制药
+  - 體檢
+  - 体检
+  # 法律
+  - 律師
+  - 律师
+  - 法律
+  - 法庭
+  - 立案
+  - 法院
+  - 司法
+  # 教育
+  - 學校
+  - 学校
+  - 教育
+  - 大學
+  - 大学
+  - 學院
+  - 学院
+  - 幼稚園
+  - 幼稚园
+  - 培訓
+  - 培训
+  # 宗教
+  - 教堂
+  - 教會
+  - 教会
+  - 寺廟
+  - 寺庙
+  - 宗教
+  # 金融
+  - 銀行
+  - 银行
+  - 金融
+  - 保險
+  - 保险
+  - 證券
+  - 证券
+  - 投資
+  - 投资
+  - 基金
+  - 信貸
+  - 信贷
+  - 財務公司
+  - 财务公司
+  - 理財
+  - 理财
+  - 會計師
+  - 会计师
+  # 秘书公司
+  - 秘書
+  - 秘书
+  - 註冊秘書
+  - 注册秘书
+  # 上市公司
+  - 上市公司
+  - 控股有限公司
+  - 集團有限公司
+  - 集团有限公司
+  # 政府机构（含立法会、议员办事处）
+  - 政府
+  - 立法會
+  - 立法会
+  - 議員
+  - 议员
+  - 辦事處
+  - 办事处
+  - 民政
+  - 警務
+  - 警务
+  - 税務局
+  - 税务局
+  - 入境處
+  - 入境处
+  - 衛生署
+  - 卫生署
+  - 運輸署
+  - 运输署
+
+# ===== 实业目标行业（正向关键词，用于生成搜索词） =====
+target_industries:
+  - 五金製造
+  - 機械設備
+  - 電子元件
+  - 塑膠製品
+  - 印刷包裝
+  - 紡織製衣
+  - 食品製造
+  - 建材
+  - 汽配
+  - 燈飾
+  - 玩具
+  - 傢俬
+  - 金屬製品
+  - 化工
+  - 物流運輸
+
+# ===== yelo.hk 实业分类白名单（只爬这些，天然避开医疗/法律/金融/秘书/学校等排除行业） =====
+# 值 = 分类的 URL slug；旁边的数字是 yelo 标注的收录量（2026-11 实测）
+yelo_industry_categories:
+  - industrial-services       # 工业服务 13943
+  - industrial-equipment      # 工业设备 5599
+  - logistics                 # 物流 6226
+  - chemicals                 # 化工 5692
+  - electronic-equipment      # 电子设备 4186
+  - textile                   # 纺织 3774
+  - steel-products            # 钢铁制品 2407
+  - shippingport-agent        # 航运代理 2465
+  - building-materials        # 建材 1602
+  - printing                  # 印刷 1556
+  - paper-products            # 纸品 1527
+  - transport                 # 运输 1333
+  - electrical-goods          # 电器 6463
+  - home-and-garden           # 家居园艺 7137
+  - furniture                 # 家具 1998
+  - general-business          # 综合商业 11046
+  - general-office-services   # 一般办公室服务 10098
+  - overseas-business         # 海外商业 7261
+
+# ===== 数据源适配器 =====
+# 类型：yelo_hk / search_360 / html_list / local_html / playwright
+# 新增来源：复制一段改配置即可，不动主流程。
+sources:
+  - name: yelo_fast
+    type: yelo_fast
+    enabled: true
+    max_pages_per_category: 60   # 极速版：1次请求/页拿~21家卡片，60页/分类×18分类≈2.2万家候选
+  # yelo_hk 详情页版（慢但含邮箱/号码更全）保留备用，默认关闭
+  - name: yelo_hk
+    type: yelo_hk
+    enabled: false
+    max_pages_per_category: 30
+
+  - name: search_360
+    type: search_360
+    enabled: false               # 实测出 B2B 聚合站虚拟号，已弃用
+    query_template: "香港 {industry} 有限公司 電話"
+    follow_landing: true
+    max_landing_per_query: 8
+
+  - name: demo_local
+    type: local_html
+    enabled: false
+    path: sample_input.html
+    selectors:
+      card: ".company"
+      company: ".company-name"
+      phone: ".phone"
+      email: ".email"
